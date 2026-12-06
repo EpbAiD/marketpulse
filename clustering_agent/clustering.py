@@ -18,6 +18,7 @@ Hidden Markov Model (HMM)–based Regime Clustering for RFP
 ===========================================================
 """
 
+import json
 import os
 import sys
 import joblib
@@ -422,7 +423,7 @@ def run_hmm_clustering(use_bigquery=False):
     # full joblib to read the fit timestamp.
     sidecar = os.path.join(MODEL_DIR, "hmm_fit_metadata.json")
     with open(sidecar, "w") as _f:
-        _json.dump({
+        json.dump({
             "fit_timestamp": fit_timestamp,
             "n_regimes": N_REGIMES,
             "n_training_days": int(len(states)),
@@ -464,9 +465,8 @@ def run_hmm_clustering(use_bigquery=False):
         raw_price_for_drawdown=raw_gspc,
     )
     label_map_path = os.path.join(MODEL_DIR, "regime_label_map.json")
-    import json as _json
     with open(label_map_path, "w") as _f:
-        _json.dump(label_map, _f, indent=2)
+        json.dump(label_map, _f, indent=2)
     semantic_summary = ", ".join(
         f"{rid}={label}" for rid, label in label_map.items() if not rid.startswith("_")
     )

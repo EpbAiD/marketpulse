@@ -43,6 +43,9 @@ IMPORTANCE_PLOT = os.path.join(DIAG_DIR, "feature_importances.png")
 # -----------------------------------------------------------
 # TRADING DAY FILTER
 # -----------------------------------------------------------
+MIN_FEATURE_COVERAGE = 0.5
+
+
 def filter_trading_days(df, target_trading_days=10):
     """
     Ensure forecast contains exactly N trading days.
@@ -245,6 +248,26 @@ def predict_regimes_from_forecast(
     missing_features = [f for f in model_features if f not in pivot_df.columns]
 
     print(f"  ✅ Found {len(available_features)}/{len(model_features)} features in forecast data")
+
+    # Features forecast on different calendars (UNRATE monthly, NFCI weekly,
+    # FRED rates lagging a day) produce dates where only a handful of
+    # features have values; zero-filling those rows yields regime calls made
+    # from mostly-zero inputs. Carry slow features forward onto later dates,
+    # then keep only dates where most features genuinely have a forecast.
+    pivot_df = pivot_df.sort_values('ds').reset_index(drop=True)
+    if available_features:
+        coverage = pivot_df[available_features].notna().mean(axis=1)
+        pivot_df[available_features] = pivot_df[available_features].ffill()
+        keep = coverage >= MIN_FEATURE_COVERAGE
+        dropped = pivot_df.loc[~keep, 'ds']
+        if keep.any():
+            if len(dropped):
+                print(f"  🧹 Dropped {len(dropped)} low-coverage dates "
+                      f"(<{MIN_FEATURE_COVERAGE:.0%} of features): "
+                      + ", ".join(pd.to_datetime(dropped).dt.strftime('%Y-%m-%d')))
+            pivot_df = pivot_df.loc[keep].reset_index(drop=True)
+        else:
+            print(f"  ⚠️ No date reaches {MIN_FEATURE_COVERAGE:.0%} feature coverage — keeping all dates")
 
     if missing_features:
         print(f"  ⚠️ Missing {len(missing_features)} features (will be filled with 0):")
