@@ -9475,3 +9475,33 @@ This file tracks daily regime forecasts from the MarketPulse system.
 | 2026-12-11 | Bull Market | 0.538 |
 
 ---
+
+## 2026-12-08 00:47:21
+
+**Source:** BigQuery
+
+**Forecast Period:** 2026-12-08 to 2026-12-21
+
+**Total Days:** 10
+
+### Regime Distribution
+
+- **Bull Market**: 8 days (80.0%) - Avg confidence: 0.525
+- **Bear Market**: 2 days (20.0%) - Avg confidence: 0.609
+
+### Daily Predictions
+
+| Date | Regime | Confidence |
+|------|--------|------------|
+| 2026-12-08 | Bull Market | 0.566 |
+| 2026-12-09 | Bear Market | 0.580 |
+| 2026-12-10 | Bear Market | 0.638 |
+| 2026-12-11 | Bull Market | 0.530 |
+| 2026-12-14 | Bull Market | 0.522 |
+| 2026-12-15 | Bull Market | 0.522 |
+| 2026-12-16 | Bull Market | 0.512 |
+| 2026-12-17 | Bull Market | 0.506 |
+| 2026-12-18 | Bull Market | 0.518 |
+| 2026-12-21 | Bull Market | 0.524 |
+
+---
