@@ -16,3 +16,9 @@
 
 **[20:07:23]** (3.3min) ✅ **SUCCESS**: Feature engineering completed (95.7s) - Saved to BigQuery
 
+**[20:07:25]** (3.3min) 📍 **STAGE**: Starting stage: Feature Selection
+
+**[20:07:26]** (3.3min) ℹ️ **INFO**: Starting feature selection (PCA + correlation + mRMR, BigQuery: True)
+
+**[20:12:35]** (8.5min) ✅ **SUCCESS**: Feature selection completed (309.5s) - Selected features saved to BigQuery
+
