@@ -30,3 +30,9 @@
 
 **[20:12:52]** (8.7min) ✅ **SUCCESS**: HMM clustering completed (14.7s) - 3 regimes detected, saved to BigQuery
 
+**[20:12:53]** (8.8min) 📍 **STAGE**: Starting stage: Regime Classification
+
+**[20:12:53]** (8.8min) ℹ️ **INFO**: Starting Random Forest classifier training (BigQuery: True)
+
+**[20:13:03]** (8.9min) ✅ **SUCCESS**: Regime classifier trained (9.6s) - Model saved
+
