@@ -22,3 +22,9 @@
 
 **[17:01:14]** (9.4min) ✅ **SUCCESS**: Feature selection completed (323.7s) - Selected features saved to BigQuery
 
+**[17:01:17]** (9.4min) 📍 **STAGE**: Starting stage: Regime Clustering (HMM)
+
+**[17:01:17]** (9.4min) ℹ️ **INFO**: Starting HMM clustering (BigQuery: True)
+
+**[17:01:25]** (9.5min) ❌ **ERROR**: HMM clustering FAILED: cannot reindex on an axis with duplicate labels
+
