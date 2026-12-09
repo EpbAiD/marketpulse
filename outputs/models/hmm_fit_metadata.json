@@ -1,0 +1,5 @@
+{
+  "fit_timestamp": "2026-06-26T00:00:00Z",
+  "n_regimes": 5,
+  "note": "Backfilled on 2026-12-09 from the git commit date of this model file (94f5452). The file itself predates fit timestamps. Recorded so the age checker treats it as stale."
+}
