@@ -13,32 +13,38 @@
       1
     ],
     "n_days_per_cluster": {
-      "0": 3110,
-      "1": 70,
-      "2": 2410
+      "0": 2674,
+      "1": 47,
+      "2": 3098
     },
     "composite_score_per_cluster": {
       "0": 0.0,
       "2": 1.0
     },
-    "drawdown_rate_per_cluster": {},
+    "drawdown_rate_per_cluster": {
+      "0": 0.0611,
+      "1": 0.0,
+      "2": 0.0867
+    },
     "realized_vol_per_cluster": {
-      "0": 0.007639,
-      "1": 0.038753,
-      "2": 0.009789
+      "0": 0.007819,
+      "1": 0.045247,
+      "2": 0.009402
     },
     "vix_mean_per_cluster": {
-      "0": 16.55,
-      "1": 46.96,
-      "2": 19.26
+      "0": 16.36,
+      "1": 51.49,
+      "2": 19.08
     },
     "signals_used": [
+      "drawdown",
       "realized_vol",
       "vix"
     ],
     "effective_weights": {
-      "realized_vol": 0.6,
-      "vix": 0.4
+      "drawdown": 0.5,
+      "realized_vol": 0.3,
+      "vix": 0.2
     },
     "spectrum_used": [
       "Bull Market",
