@@ -22,3 +22,11 @@
 
 **[20:12:35]** (8.5min) ✅ **SUCCESS**: Feature selection completed (309.5s) - Selected features saved to BigQuery
 
+**[20:12:37]** (8.5min) 📍 **STAGE**: Starting stage: Regime Clustering (HMM)
+
+**[20:12:37]** (8.5min) ℹ️ **INFO**: Starting HMM clustering (BigQuery: True)
+
+**[20:12:52]** (8.7min) ⚠️ **WARNING**: Skipping visualization: Aligned dataset not found → /kaggle/working/marketpulse/outputs/selected/aligned_dataset.parquet
+
+**[20:12:52]** (8.7min) ✅ **SUCCESS**: HMM clustering completed (14.7s) - 3 regimes detected, saved to BigQuery
+
