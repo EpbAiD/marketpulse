@@ -19,6 +19,7 @@ and contains a single file `secrets.json` with shape:
     {"GITHUB_TOKEN": "...", "GCP_CREDENTIALS": "<full GCP service account JSON as string>"}
 It's attached via kernel-metadata.json so it persists across version pushes.
 """
+import base64
 import os
 import sys
 import subprocess
@@ -63,9 +64,24 @@ REPO_DIR = "/kaggle/working/marketpulse"
 if os.path.exists(REPO_DIR):
     subprocess.run(["rm", "-rf", REPO_DIR], check=True)
 
-clone_url = f"https://x-access-token:{GITHUB_TOKEN}@github.com/{GITHUB_REPO}.git"
+# REPO_DIR sits under /kaggle/working, which Kaggle saves as downloadable
+# kernel output, so the token must never be written into .git/config or
+# appear in a command line (a failed command's traceback prints its args).
+# Auth is passed per-process through the environment instead.
+_basic_auth = base64.b64encode(f"x-access-token:{GITHUB_TOKEN}".encode()).decode()
+GIT_AUTH_ENV = {
+    **os.environ,
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+    "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {_basic_auth}",
+}
+
 print(f"📥 Cloning {GITHUB_REPO}...")
-subprocess.run(["git", "clone", clone_url, REPO_DIR], check=True)
+subprocess.run(
+    ["git", "clone", f"https://github.com/{GITHUB_REPO}.git", REPO_DIR],
+    check=True, env=GIT_AUTH_ENV,
+)
 
 os.chdir(REPO_DIR)
 sys.path.insert(0, REPO_DIR)
@@ -136,7 +152,9 @@ print(f"   Retrain core models (HMM+RF): {retrain_core}")
 cmd = [sys.executable, "run_pipeline.py", "--workflow", "auto", "--no-clean"]
 
 print(f"\n🏋️  Running: {' '.join(cmd)}")
-result = subprocess.run(cmd, cwd=REPO_DIR)
+# The pipeline's realtime logger pushes WORKFLOW_LOG.md itself, so it needs
+# the same git auth.
+result = subprocess.run(cmd, cwd=REPO_DIR, env=GIT_AUTH_ENV)
 
 if result.returncode != 0:
     print(f"❌ Training failed with exit code {result.returncode}")
@@ -175,8 +193,8 @@ else:
     commit_msg = f"chore: retrain models via Kaggle GPU ({feature_summary}) [skip ci]"
     subprocess.run(["git", "commit", "-m", commit_msg], cwd=REPO_DIR, check=True)
     # Pull + rebase in case main advanced while we trained
-    subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=REPO_DIR)
-    subprocess.run(["git", "push", "origin", "main"], cwd=REPO_DIR, check=True)
+    subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=REPO_DIR, env=GIT_AUTH_ENV)
+    subprocess.run(["git", "push", "origin", "main"], cwd=REPO_DIR, check=True, env=GIT_AUTH_ENV)
     print("✅ Models committed and pushed to main.")
 
 print("\n✅ Kaggle training job complete.")
