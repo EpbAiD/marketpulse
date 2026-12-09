@@ -82,6 +82,7 @@ dashboard_screenshots/
 # BigQuery credentials (NEVER commit these!)
 regime01-*.json
 *credentials*.json
+.secrets/
 
 # Temporary files
 *.tmp
