@@ -28,3 +28,7 @@
 
 **[17:01:25]** (9.5min) ❌ **ERROR**: HMM clustering FAILED: cannot reindex on an axis with duplicate labels
 
+**[17:01:40]** (9.8min) 📍 **STAGE**: Starting stage: Forecasting
+
+**[17:01:40]** (9.8min) ✅ **SUCCESS**: All forecasting models are fresh - Skipping training
+
