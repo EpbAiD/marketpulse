@@ -497,8 +497,16 @@ def classify_node(state: PipelineState) -> PipelineState:
     classifier_age_days = core_status.get('classifier_age_days')
     threshold = core_status.get('threshold_days', 30)
 
-    # Determine if classifier needs training: missing OR stale (> threshold days)
-    classifier_needs_training = not classifier_exists or (classifier_age_days is not None and classifier_age_days > threshold)
+    # Determine if classifier needs training: missing OR stale (> threshold days),
+    # or the HMM was re-fit in this run. A re-fit reassigns regime IDs, so a
+    # classifier trained on the previous IDs no longer matches the label map.
+    cluster_status = state.get("cluster_status", {})
+    hmm_refit_this_run = cluster_status.get("success", False) and not cluster_status.get("used_existing", False)
+    classifier_needs_training = (
+        not classifier_exists
+        or (classifier_age_days is not None and classifier_age_days > threshold)
+        or hmm_refit_this_run
+    )
 
     if not classifier_needs_training:
         print("\n" + "=" * 70)
@@ -527,6 +535,8 @@ def classify_node(state: PipelineState) -> PipelineState:
     print("=" * 70 + "\n")
     if not classifier_exists:
         print("📦 RF classifier does not exist - training new model")
+    elif hmm_refit_this_run:
+        print("📦 HMM was re-fit in this run - retraining classifier on the new regime IDs")
     else:
         print(f"📦 RF classifier is stale ({classifier_age_days} days old > {threshold} day threshold)")
     print()

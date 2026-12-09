@@ -134,7 +134,11 @@ def _forward_drawdown_rate(
     Returns: {cluster_id (int) → drawdown_rate (float in [0,1])}.
     """
     s = pd.Series(states, index=state_index)
-    px = raw_price.reindex(state_index).dropna()
+    # reindex() raises on a duplicated source index, and a date repeats when
+    # the same trading day was ingested twice with different times.
+    s = s[~s.index.duplicated(keep="last")]
+    raw_price = raw_price[~raw_price.index.duplicated(keep="last")]
+    px = raw_price.reindex(s.index).dropna()
     s = s.reindex(px.index)
 
     fwd_pct = (px.shift(-horizon_days) / px - 1) * 100
@@ -402,9 +406,59 @@ def run_hmm_clustering(use_bigquery=False):
     stats.to_csv(STATS_PATH)
     print(f"💾 Saved cluster stats → {STATS_PATH}")
 
+    # Derive labels from this run's regime IDs (HMM IDs are arbitrary across
+    # retrains — see label-switching). Save next to the model so dashboard/
+    # alerts/log_daily_predictions load it instead of hardcoding numeric →
+    # name mappings that drift on retrain.
+    #
+    # Ranking rule: each cluster's empirical forward-21d-drawdown rate within
+    # the training window. Lowest drawdown rate → "Bull Market", highest →
+    # "Bear Market". This is strictly better than VIX-mean ranking, which
+    # mistakenly labels post-crisis recovery clusters as "Bear" since they
+    # are high-vol but precede positive returns. To compute this we need raw
+    # GSPC prices, which selector dropped from the engineered set.
+    raw_gspc = None
+    try:
+        storage_for_gspc = get_storage(use_bigquery=use_bigquery)
+        gspc_df = storage_for_gspc.load_raw_feature("GSPC", "daily")
+        if gspc_df is not None and not gspc_df.empty:
+            # load_raw_feature returns a DataFrame with a value column
+            if isinstance(gspc_df, pd.DataFrame):
+                # Pick the first numeric column as the price series
+                num_cols = gspc_df.select_dtypes(include=[np.number]).columns
+                if len(num_cols) > 0:
+                    raw_gspc = gspc_df[num_cols[0]]
+                    raw_gspc.index = pd.to_datetime(raw_gspc.index).normalize()
+                    n_dup = int(raw_gspc.index.duplicated().sum())
+                    if n_dup:
+                        print(f"⚠️  Raw GSPC has {n_dup} repeated dates — keeping the latest value for each")
+                        raw_gspc = raw_gspc[~raw_gspc.index.duplicated(keep="last")]
+            else:
+                raw_gspc = pd.Series(gspc_df)
+        if raw_gspc is None or raw_gspc.empty:
+            print("⚠️  Could not load raw GSPC for drawdown labeling — falling back to VIX-mean")
+    except Exception as _e:
+        print(f"⚠️  Raw GSPC fetch for labeling failed ({_e}) — falling back to VIX-mean")
+
+    label_map = derive_regime_label_map(
+        X.loc[X_scaled.index], states,
+        raw_price_for_drawdown=raw_gspc,
+    )
+
+    df_out = df.loc[X_scaled.index].copy()
+    df_out["regime"] = states
+
     # -------------------------------------------------------
     # 💾 Save outputs
     # -------------------------------------------------------
+    # Regime IDs change on every fit, so the model, its label map and the
+    # assignments are only meaningful as a set. Everything that can fail
+    # (labeling above, the storage write below) runs before the model files
+    # are written, so a failure cannot leave a new model beside the previous
+    # run's labels.
+    storage = get_storage(use_bigquery=use_bigquery)
+    storage.save_cluster_assignments(df_out)
+
     from datetime import datetime as _dt
     fit_timestamp = _dt.utcnow().isoformat() + "Z"
     model_obj = {
@@ -430,40 +484,6 @@ def run_hmm_clustering(use_bigquery=False):
         }, _f, indent=2)
     print(f"💾 Saved HMM model → {MODEL_PATH}  (fit_timestamp={fit_timestamp})")
 
-    # Derive labels from this run's regime IDs (HMM IDs are arbitrary across
-    # retrains — see label-switching). Save next to the model so dashboard/
-    # alerts/log_daily_predictions load it instead of hardcoding numeric →
-    # name mappings that drift on retrain.
-    #
-    # Ranking rule: each cluster's empirical forward-21d-drawdown rate within
-    # the training window. Lowest drawdown rate → "Bull Market", highest →
-    # "Bear Market". This is strictly better than VIX-mean ranking, which
-    # mistakenly labels post-crisis recovery clusters as "Bear" since they
-    # are high-vol but precede positive returns. To compute this we need raw
-    # GSPC prices, which selector dropped from the engineered set.
-    raw_gspc = None
-    try:
-        storage_for_gspc = get_storage(use_bigquery=use_bigquery)
-        gspc_df = storage_for_gspc.load_raw_feature("GSPC", "daily")
-        if gspc_df is not None and not gspc_df.empty:
-            # load_raw_feature returns a DataFrame with a value column
-            if isinstance(gspc_df, pd.DataFrame):
-                # Pick the first numeric column as the price series
-                num_cols = gspc_df.select_dtypes(include=[np.number]).columns
-                if len(num_cols) > 0:
-                    raw_gspc = gspc_df[num_cols[0]]
-                    raw_gspc.index = pd.to_datetime(raw_gspc.index).normalize()
-            else:
-                raw_gspc = pd.Series(gspc_df)
-        if raw_gspc is None or raw_gspc.empty:
-            print("⚠️  Could not load raw GSPC for drawdown labeling — falling back to VIX-mean")
-    except Exception as _e:
-        print(f"⚠️  Raw GSPC fetch for labeling failed ({_e}) — falling back to VIX-mean")
-
-    label_map = derive_regime_label_map(
-        X.loc[X_scaled.index], states,
-        raw_price_for_drawdown=raw_gspc,
-    )
     label_map_path = os.path.join(MODEL_DIR, "regime_label_map.json")
     with open(label_map_path, "w") as _f:
         json.dump(label_map, _f, indent=2)
@@ -471,13 +491,6 @@ def run_hmm_clustering(use_bigquery=False):
         f"{rid}={label}" for rid, label in label_map.items() if not rid.startswith("_")
     )
     print(f"💾 Saved regime label map → {label_map_path}  ({semantic_summary})")
-
-    df_out = df.loc[X_scaled.index].copy()
-    df_out["regime"] = states
-
-    # Save using storage layer
-    storage = get_storage(use_bigquery=use_bigquery)
-    storage.save_cluster_assignments(df_out)
 
     # -------------------------------------------------------
     # 📈 Diagnostics

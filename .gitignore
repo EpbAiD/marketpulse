@@ -69,6 +69,7 @@ lightning_logs/
 !outputs/forecasting/models/*/*.json
 !kaggle/kernel-metadata.json
 !outputs/models/regime_label_map.json
+!outputs/models/hmm_fit_metadata.json
 
 # Log files
 *.log

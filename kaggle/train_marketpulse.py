@@ -186,8 +186,20 @@ subprocess.run(["git", "add"] + paths_to_commit, cwd=REPO_DIR)
 diff_result = subprocess.run(
     ["git", "diff", "--cached", "--quiet"], cwd=REPO_DIR
 )
+staged = subprocess.run(
+    ["git", "diff", "--cached", "--name-only"], cwd=REPO_DIR, capture_output=True, text=True
+).stdout.split()
+hmm_changed = "outputs/models/hmm_model.joblib" in staged
+classifier_changed = "outputs/models/regime_classifier.joblib" in staged
+
 if diff_result.returncode == 0:
     print("ℹ️  No model changes to commit.")
+elif hmm_changed != classifier_changed:
+    # Regime IDs are reassigned on every HMM fit; pushing one half of the pair
+    # would make the daily forecast label regimes with the wrong names.
+    print("❌ HMM and regime classifier are out of step "
+          f"(HMM changed: {hmm_changed}, classifier changed: {classifier_changed}) — not pushing.")
+    sys.exit(1)
 else:
     feature_summary = ",".join(features_to_train) if features_to_train else "all"
     commit_msg = f"chore: retrain models via Kaggle GPU ({feature_summary}) [skip ci]"
