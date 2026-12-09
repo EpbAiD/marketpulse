@@ -36,3 +36,7 @@
 
 **[20:13:03]** (8.9min) ✅ **SUCCESS**: Regime classifier trained (9.6s) - Model saved
 
+**[20:13:19]** (9.2min) 📍 **STAGE**: Starting stage: Forecasting
+
+**[20:13:19]** (9.2min) ✅ **SUCCESS**: All forecasting models are fresh - Skipping training
+
