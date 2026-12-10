@@ -293,7 +293,7 @@ def _precompute_local_bottom_stats(window: int = LOCAL_BOTTOM_WINDOW) -> dict:
         forward_returns = {}
         for h in LOCAL_BOTTOM_FWD_WINDOWS:
             w = fwd.iloc[:h]
-            if len(w) == 0:
+            if len(w) < h:
                 forward_returns[h] = None
             else:
                 # Return at the END of the horizon (not max/min) — we
@@ -303,12 +303,33 @@ def _precompute_local_bottom_stats(window: int = LOCAL_BOTTOM_WINDOW) -> dict:
                 forward_returns[h] = (float(w.iloc[-1]) / p - 1) * 100
         watch_rows.append(forward_returns)
 
-        # Confirmed: next-day close > this day's close by the threshold
+        # Confirmed: next-day close > this day's close by the threshold.
+        # Returns are measured from the bounce day's close, the first price
+        # a reader of the alert can act on. Measuring from the low's close
+        # counts the confirming bounce itself as a gain and inflated the
+        # 7-day hit rate from 58% to 75%.
         if len(fwd) >= 1:
             next_close = float(fwd.iloc[0])
             bounce = (next_close / p - 1) * 100
             if bounce >= LOCAL_BOTTOM_BOUNCE_MIN_PCT:
-                conf_rows.append(forward_returns)
+                after_bounce = fwd.iloc[1:]
+                conf_returns = {}
+                for h in LOCAL_BOTTOM_FWD_WINDOWS:
+                    w = after_bounce.iloc[:h]
+                    conf_returns[h] = ((float(w.iloc[-1]) / next_close - 1) * 100
+                                       if len(w) == h else None)
+                conf_rows.append(conf_returns)
+
+    # What an ordinary day looked like over the same horizons, so the alert
+    # can say whether the pattern beat doing nothing special.
+    base_rows = []
+    all_prices = prices.to_numpy(dtype=float)
+    for i in range(window, len(all_prices)):
+        base_rows.append({
+            h: ((all_prices[i + h] / all_prices[i] - 1) * 100
+                if i + h < len(all_prices) else None)
+            for h in LOCAL_BOTTOM_FWD_WINDOWS
+        })
 
     def summarize(rows):
         out = {}
@@ -331,6 +352,7 @@ def _precompute_local_bottom_stats(window: int = LOCAL_BOTTOM_WINDOW) -> dict:
         "confirmed_observations": len(conf_rows),
         "watchpoint": summarize(watch_rows),
         "confirmed": summarize(conf_rows),
+        "baseline": summarize(base_rows),
     }
 
 
@@ -406,12 +428,14 @@ def local_bottom_analysis(history_df: pd.DataFrame,
         "today_price": float(today["price"]),
         "bounce_pct": bounce_pct,
         "historical": {
-            "observations": stats["observations"] if signal == "watchpoint"
-                              else stats["confirmed_observations"],
+            # Cases with a full 30-day follow-up, the horizon the alert quotes.
+            "observations": bucket["30"]["n"],
             "hit_rate_30d": bucket["30"]["hit_rate"],
             "median_return_30d": bucket["30"]["median_return"],
             "hit_rate_7d": bucket["7"]["hit_rate"],
             "median_return_7d": bucket["7"]["median_return"],
+            "baseline_hit_rate_30d": stats["baseline"]["30"]["hit_rate"],
+            "baseline_median_return_30d": stats["baseline"]["30"]["median_return"],
         },
     }
 
@@ -431,30 +455,33 @@ def format_local_bottom_block(analysis: dict) -> str:
     hit30 = hist["hit_rate_30d"]
     med30 = hist["median_return_30d"]
 
+    base_hit30 = hist.get("baseline_hit_rate_30d")
+    base_med30 = hist.get("baseline_median_return_30d")
+
     stats_line = ""
     if hit30 is not None and med30 is not None:
         stats_line = (
-            f"Historically, {hit30:.0f}% of these were positive 30 days later "
-            f"(median return <b>{med30:+.1f}%</b>, n={n}).")
+            f"From today's close, gold was higher 30 days later {hit30:.0f}% "
+            f"of the time after this pattern (median <b>{med30:+.1f}%</b>, "
+            f"n={n}).")
+        if base_hit30 is not None and base_med30 is not None:
+            stats_line += (
+                f" On an ordinary day it was {base_hit30:.0f}% "
+                f"(median {base_med30:+.1f}%), so this pattern has not been "
+                f"a clearly better entry than any other day.")
 
     if sig == "confirmed":
         return (
-            f"<b>Local bottom confirmed.</b> Yesterday's close "
+            f"<b>Bounce off a {window}-day low.</b> Yesterday's close "
             f"(${low_price:,.0f} on {low_date}) was the lowest in {window} "
-            f"trading days. Today's close of ${today_price:,.0f} is "
-            f"<b>{bounce:+.2f}%</b> above that — the floor is behind you. "
-            f"{stats_line} "
-            f"Acting in the next 1-2 sessions still captures most of the "
-            f"discount; waiting risks the bounce running away."
+            f"trading days, and today's close of ${today_price:,.0f} is "
+            f"<b>{bounce:+.2f}%</b> above it. {stats_line}"
         )
     # watchpoint
     return (
-        f"<b>Watch — new {window}-day low posted today.</b> Today's close of "
+        f"<b>New {window}-day low today.</b> Today's close of "
         f"${today_price:,.0f} is the lowest in {window} trading days. "
-        f"This may be the floor being set right now; the next session will "
-        f"tell. {stats_line} "
-        f"If tomorrow closes higher, the bounce is on and the entry window "
-        f"starts closing fast."
+        f"{stats_line}"
     )
 
 

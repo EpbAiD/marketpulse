@@ -77,13 +77,6 @@ MAJOR_DIP_PCT = 10.0
 OPPORTUNISTIC_MIN_GAP_DAYS = 30
 MAJOR_MIN_GAP_DAYS = 30
 
-# ---------------- Local-bottom tier (Tier 6) ----------------
-# Catches the TURN, not the depth. Fires when today is a 20-day low (or
-# yesterday was and today bounced). Only fires STANDALONE when no dip
-# tier fired — otherwise it enriches the dip alert instead of duplicating
-# as its own email. Cooldown prevents spam during long slow declines.
-LOCAL_BOTTOM_MIN_GAP_DAYS = 14
-
 # ---------------- Predictive tier (Tier 5) ----------------
 # Uses MarketPulse's gold price forecast (if available locally) to predict
 # dips 1-5 days ahead. Optional — the tier silently skips if forecast data
@@ -94,6 +87,11 @@ LOCAL_BOTTOM_MIN_GAP_DAYS = 14
 #   - Only fire if the projected pullback is DEEPER than today's actual pullback
 #     (otherwise it's not "predictive", it's just delayed reactive)
 #   - Cooldown of 5 days so we don't spam if the projection persists
+# Switched off Dec 2026. Scored against 201 days of 2026 forecasts, the gold
+# price forecast got the 5-day direction right 49% of the time, and on 101 of
+# the 102 days this alert's condition was met gold was already at the
+# threshold, so "a drop is likely" only restated today's price.
+PREDICTED_TIER_ENABLED = False
 PREDICTED_MAX_HORIZON_DAYS = 5
 PREDICTED_MIN_GAP_DAYS = 5
 
@@ -337,6 +335,12 @@ def year_state(state: dict, year: int) -> dict:
             "last_predicted_date": None,
             "last_local_bottom_date": None,
         }
+        # A cooldown that started in December still applies in January.
+        # Without this a 30-day gap reset on New Year's Day.
+        previous = state.get(str(year - 1), {})
+        for k in ("last_opportunistic_date", "last_major_date",
+                  "last_predicted_date"):
+            state[key][k] = previous.get(k)
     # Backfill new keys on old state files so upgrades don't KeyError
     state[key].setdefault("last_predicted_date", None)
     state[key].setdefault("last_local_bottom_date", None)
@@ -593,22 +597,20 @@ def evaluate_tiers(ctx: dict, year_st: dict,
                          "money for that."),
             },
             4: {
-                "tag": "STRONG BUY — historically works every time",
+                "tag": "STRONG BUY — 4 of 4 past cases recovered",
                 "action": "BUY A LOT today",
                 "size": "About 75% of what you planned to spend on gold this year. Keep 25% aside in case it drops even more.",
-                "confidence": "Very High — historically the strongest signal",
+                "confidence": "High, but it rests on only 4 past cases",
                 "odds": ("All 4 similar drops in October-December in the last 22 "
                          "years turned profitable within 3 months. Typical gain "
                          "was 8%. Worst outcome was still up 3.6% (Dec 2011)."),
-                "why": ("October-December drops of this size have a perfect "
-                        "historical track record (4 for 4). This is because "
+                "why": ("October-December drops of this size recovered in all "
+                        "4 past cases, which is a small sample. A likely reason is that "
                         "Asian gold demand (Indian weddings, Chinese New Year) "
                         "is highest right now, so sellers hit a wall of buyers "
-                        "and prices bounce back quickly. This is the most "
-                        "reliable buy signal I watch for."),
+                        "and prices have bounced back."),
                 "next": ("Keep 25% aside for 2-3 weeks. If gold drops another "
-                         "5%+ (extremely rare — hasn't happened in 22 years), "
-                         "use that money too."),
+                         "5%+, use that money too."),
             },
         }[q]
         q_name = {1: "January-March", 2: "April-June",
@@ -650,7 +652,8 @@ def evaluate_tiers(ctx: dict, year_st: dict,
     # point estimate. We use the RAW forecast (no bias correction) after
     # empirically confirming that rolling-median correction doesn't reduce
     # error for this model — it's already well-calibrated.
-    if (forecast is not None
+    if (PREDICTED_TIER_ENABLED
+            and forecast is not None
             and days_since(year_st.get("last_predicted_date"), date) >= PREDICTED_MIN_GAP_DAYS):
         # Forecast-confidence gate: is the model close enough to current spot
         # for its projections to be trustworthy?
@@ -767,87 +770,12 @@ def evaluate_tiers(ctx: dict, year_st: dict,
         a["quarter"] = q
         a["suggested_pct_of_annual_budget"] = _base_suggested_pct(a["tier"], q)
 
-    # Tier 6 — Local bottom detector (the TURN, not the depth).
-    # Fires as a standalone alert only when no dip tier fired. When a dip
-    # tier HAS fired today, the local-bottom block is attached to that
-    # alert instead of becoming its own email.
+    # Local-bottom context (new 20-day low, or a bounce off one). It is
+    # attached to dip alerts as one line of context and never sends an email
+    # of its own: measured from the first price a reader can act on, gold was
+    # higher 30 days later 59% of the time after this pattern against 57% on
+    # an ordinary day, which is not enough to justify a buy alert.
     lb = ctx.get("local_bottom")
-    lb_cooldown_ok = days_since(year_st.get("last_local_bottom_date"),
-                                date) >= LOCAL_BOTTOM_MIN_GAP_DAYS
-    if lb and not alerts and lb_cooldown_ok:
-        # Only fire standalone when:
-        #   - signal is 'confirmed' (75% 7d hit rate, strong), OR
-        #   - signal is 'watchpoint' AND we're in a meaningful 90d dip
-        #     (ctx["drawdown_90d_pct"] ≤ -3%). A watchpoint during an
-        #     uptrend is too noisy on its own.
-        dd90 = ctx.get("drawdown_90d_pct", 0) or 0
-        fire_standalone = (lb["signal"] == "confirmed"
-                           or (lb["signal"] == "watchpoint" and dd90 <= -3.0))
-        if fire_standalone:
-            if lb["signal"] == "confirmed":
-                subject = "gold: local bottom confirmed — act within 1-2 days"
-                headline = (
-                    f"Yesterday was the floor — gold bounced {lb['bounce_pct']:+.1f}% today")
-                action = "BUY a partial position within 1-2 sessions"
-                confidence = "Medium — historically 3 out of 4 times gold was higher 7 days later"
-                detail = (
-                    f"Yesterday's close of ${lb['low_price']:,.0f} was the lowest "
-                    f"in the last {lb['window']} trading days. Today closed at "
-                    f"${lb['today_price']:,.0f} — the floor is behind you.\n\n"
-                    f"This is a different signal from the usual \"how deep is the "
-                    f"dip\" alerts. It catches the TURN — the moment the bottom "
-                    f"was set and the bounce is starting. Historically these "
-                    f"bounces run quickly, so the window to catch the discount "
-                    f"is 1-2 sessions."
-                )
-            else:  # watchpoint
-                subject = "gold: new 20-day low posted today — watch tomorrow"
-                headline = f"New {lb['window']}-day low today at ${lb['today_price']:,.0f}"
-                action = "WATCH — if tomorrow closes higher, act fast"
-                confidence = "Medium — floor may be being set now, but needs confirmation"
-                detail = (
-                    f"Today's close of ${lb['today_price']:,.0f} is the lowest "
-                    f"in the last {lb['window']} trading days. The floor may be "
-                    f"being set right now.\n\n"
-                    f"We can't confirm until tomorrow. If tomorrow closes higher "
-                    f"than today, the bounce is on and you'll want to act "
-                    f"within the next 1-2 sessions. If it keeps falling, wait."
-                )
-            hist = lb["historical"]
-            hit30 = hist.get("hit_rate_30d")
-            med30 = hist.get("median_return_30d")
-            odds_text = ""
-            if hit30 is not None and med30 is not None:
-                odds_text = (
-                    f"Over 22 years of gold, this same signal has happened "
-                    f"{hist['observations']} times. {hit30:.0f}% of the time "
-                    f"gold was higher 30 days later (median return "
-                    f"{med30:+.1f}%)."
-                )
-            alerts.append({
-                "tier": "local_bottom",
-                "subject": subject,
-                "headline": headline,
-                "detail": detail,
-                "playbook_action": action,
-                "playbook_size": (
-                    "About a quarter to a half of what you planned to spend on "
-                    "gold this year. Keep the rest aside — this catches the turn, "
-                    "but there is still a chance the market rolls over."),
-                "playbook_confidence": confidence,
-                "playbook_odds": odds_text or "Historical calibration unavailable.",
-                "playbook_why": (
-                    "Price-dip alerts answer \"how deep is the discount?\" This "
-                    "alert answers a different question: \"is the floor behind "
-                    "us?\" Catching the turn is a separate signal, and the data "
-                    "shows it works — but partial sizing, not all-in."),
-                "playbook_next": (
-                    "If gold keeps rising, you got a good partial entry. If "
-                    "it rolls back and sets a new low, you still have money "
-                    "aside — a deeper dip alert will come first."),
-                "quarter": ctx["quarter"],
-                "local_bottom": lb,
-            })
 
     # Cultural boost — if today is a shubh diva AND any price-based tier
     # already fired, upgrade those alerts (bigger size, subject prefix,
@@ -856,12 +784,10 @@ def evaluate_tiers(ctx: dict, year_st: dict,
     # makes an existing dip a "golden day".
     _apply_cultural_boost(alerts, ctx["date"])
 
-    # Attach local-bottom enrichment to every dip-tier alert that fires
-    # (except the local_bottom tier itself, which already carries it).
+    # Attach the local-bottom context line to every alert that fires.
     if lb:
         for a in alerts:
-            if a["tier"] != "local_bottom":
-                a["local_bottom"] = lb
+            a["local_bottom"] = lb
 
     # Conviction label — derived from tier + quarter historical performance
     # (and cultural_boost). NOT from size — size is a separate suggestion
@@ -906,7 +832,6 @@ _BASELINE_PCT_BY_TIER: dict = {
     "opportunistic": {1: 45, 2: 5, 3: 25, 4: 55},    # quarter-conditional
     "major":         {1: 75, 2: 0, 3: 20, 4: 100},   # -10% dip, quarter-conditional
     "predicted":     0,                              # heads-up only — price hasn't dropped yet
-    "local_bottom":  35,                             # the turn — partial entry, keep reserves
 }
 
 
@@ -955,10 +880,6 @@ _CONVICTION_BY_TIER_QUARTER: dict = {
     ("predicted", 2):     "HEADS UP ONLY",
     ("predicted", 3):     "HEADS UP ONLY",
     ("predicted", 4):     "HEADS UP ONLY",
-    ("local_bottom", 1):  "CONSIDER BUYING",
-    ("local_bottom", 2):  "CONSIDER BUYING",
-    ("local_bottom", 3):  "CONSIDER BUYING",
-    ("local_bottom", 4):  "CONSIDER BUYING",
 }
 
 
@@ -1222,14 +1143,14 @@ def render_html(alert: dict, ctx: dict, recipient_name: str | None,
     lb = alert.get("local_bottom")
     if lb:
         lb_colors = {
-            "confirmed":  ("#1F8A5F", "#F0F9F4"),  # green — strong signal
-            "watchpoint": ("#4A90E2", "#EAF4FB"),  # blue — heads-up
+            "confirmed":  ("#4A90E2", "#EAF4FB"),
+            "watchpoint": ("#4A90E2", "#EAF4FB"),
         }
         accent, bg = lb_colors.get(lb["signal"], ("#7F8C8D", "#F4F5F5"))
         lb_text = format_local_bottom_block(lb)
         local_bottom_block = f"""
   <div style="margin: 0.9rem 0; padding: 0.9rem 1rem; background: {bg}; border-left: 3px solid {accent}; border-radius: 3px;">
-    <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #7F8C8D; margin-bottom: 0.4rem;">Local bottom &middot; the turn, not the depth</div>
+    <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: #7F8C8D; margin-bottom: 0.4rem;">Recent low &middot; context only</div>
     <div style="font-size: 0.9rem; color: #2C3E50; line-height: 1.55;">{lb_text}</div>
   </div>"""
 
@@ -1648,7 +1569,7 @@ def main() -> int:
         name = r.get("name")
         wanted_tiers = set(r.get("tiers") or
                            ["seasonal", "deadline", "opportunistic", "major",
-                            "predicted", "local_bottom"])
+                            "predicted"])
 
         # Two modes: `currencies: [list]` shows all in one email as a
         # comparison table; `currency: SINGLE` localizes the body.
@@ -1715,8 +1636,6 @@ def main() -> int:
             yr_st["last_major_date"] = ctx["date"]
         elif a["tier"] == "predicted":
             yr_st["last_predicted_date"] = ctx["date"]
-        elif a["tier"] == "local_bottom":
-            yr_st["last_local_bottom_date"] = ctx["date"]
     save_state(state)
     print(f"State updated → {STATE_FILE}")
 
