@@ -95,7 +95,7 @@ One command runs complete pipeline:
 
 A market risk page for people who want to avoid large losses:
 - A risk level (Low, Normal, High) and a likely two-week range for eight markets
-- What that range means for an amount of money you enter
+- What share of your money to keep invested for a loss limit you choose, with what that rule did since 2008
 - What followed each risk level in the past
 - Every past range charted against what then happened, misses included
 

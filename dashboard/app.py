@@ -220,27 +220,32 @@ st.markdown(
 # How much should I hold?
 # ----------------------------------------------------------------------------
 st.markdown("## How much should I hold?")
-st.markdown('<p class="lede">You choose the loss you can live with. The page works out how much to keep '
-            'invested so that a bad two weeks stays inside it, and how much to keep safe.</p>',
-            unsafe_allow_html=True)
+st.markdown('<p class="lede">You choose the loss you can live with. The page works out what share of your '
+            'money to keep invested so that a bad two weeks stays inside it, and what share to keep safe. It '
+            'works the same for any amount.</p>', unsafe_allow_html=True)
 PLAN_LABEL = {"shares": "US shares", "shares_gold": "US shares and gold (3 parts to 1)"}
-PART = {"GSPC": "US share fund", "GOLD": "gold"}
-q1, q2, q3 = st.columns(3)
-amount = q1.number_input("Your money", min_value=100, value=10000, step=500)
-limit = q2.selectbox("Most you can stand to lose in a bad two weeks", planner.LIMITS, index=1,
-                     format_func=lambda x: f"{x * 100:.0f}%  ({amount * x:,.0f})")
-plan = q3.selectbox("Invested in", list(planner.PLANS), format_func=lambda k: PLAN_LABEL[k])
+PART = {"GSPC": "a US share fund", "GOLD": "gold"}
+q1, q2 = st.columns(2)
+limit = q1.selectbox("Most you can stand to lose in a bad two weeks", planner.LIMITS, index=1,
+                     format_func=lambda x: f"{x * 100:.0f}% of your money")
+plan = q2.selectbox("Invested in", list(planner.PLANS), format_func=lambda k: PLAN_LABEL[k])
 split = planner.PLANS[plan]
 if all(a in today.index and not pd.isna(today.loc[a, "range_lo"]) for a in split):
-    frac = planner.share_to_hold(limit, split, {a: float(today.loc[a, "range_lo"]) for a in split})
-    parts = ", ".join(f"{amount * frac * w:,.0f} in {PART[a]}" for a, w in split.items())
+    bad = {a: float(today.loc[a, "range_lo"]) for a in split}
+    frac = planner.share_to_hold(limit, split, bad)
+    invested = round(frac * 100)
+    loss = min(limit, frac * sum(w * abs(bad[a]) for a, w in split.items())) * 100
+    if len(split) == 1:
+        parts = f"Of your money, in {PART[next(iter(split))]}"
+    else:
+        parts = "Of your money: " + ", ".join(f"{frac * w * 100:.0f}% in {PART[a]}" for a, w in split.items())
     k1, k2, k3 = st.columns(3)
-    k1.markdown(tile("Keep invested", f"{amount * frac:,.0f}", parts), unsafe_allow_html=True)
-    k2.markdown(tile("Keep safe", f"{amount * (1 - frac):,.0f}", "In cash or a savings account"),
+    k1.markdown(tile("Keep invested", f"{invested}%", parts), unsafe_allow_html=True)
+    k2.markdown(tile("Keep safe", f"{100 - invested}%", "Of your money, in cash or a savings account"),
                 unsafe_allow_html=True)
-    k3.markdown(tile("A bad two weeks", f"about -{amount * min(limit, frac * sum(w * abs(float(today.loc[a, 'range_lo'])) for a, w in split.items())):,.0f}",
-                     "Expect worse than this about 1 time in 10"), unsafe_allow_html=True)
-    st.markdown('<p class="note">The amount to keep invested goes down when risk rises and back up when it '
+    k3.markdown(tile("A bad two weeks", f"about -{loss:.1f}%".replace(".0%", "%"),
+                     "Of your money. Expect worse than this about 1 time in 10"), unsafe_allow_html=True)
+    st.markdown('<p class="note">The share to keep invested goes down when risk rises and back up when it '
                 'calms. Look again every two weeks.</p>', unsafe_allow_html=True)
 else:
     st.info("Today's figures for this choice are not available yet.")
@@ -260,10 +265,10 @@ if data["limits"] is not None:
         chosen = choice == "limit" and np.isclose(x, limit)
         style = " style='background:#f0f6fe;font-weight:600;'" if chosen else ""
         rows += (f"<tr{style}><td>{label}{' (your choice)' if chosen else ''}</td>"
-                 f"<td class='num'>{g['end_value']:,.0f}</td><td class='num'>{g['growth_per_year'] * 100:.1f}%</td>"
+                 f"<td class='num'>{g['end_value'] / planner.START_VALUE * 100:,.0f}</td><td class='num'>{g['growth_per_year'] * 100:.1f}%</td>"
                  f"<td class='num'>{pct0(g['worst_fall'])}</td><td class='num'>{pct0(g['worst_two_weeks'])}</td></tr>")
-    st.markdown(f"<p style='margin-top:1.2rem;'><b>What each choice would have done since {start_year}, starting with 10,000</b></p>"
-                "<table class='risk'><tr><th>What the person did</th><th>10,000 became</th><th>Growth per year</th>"
+    st.markdown(f"<p style='margin-top:1.2rem;'><b>What each choice would have done since {start_year}</b></p>"
+                "<table class='risk'><tr><th>What the person did</th><th>Every 100 became</th><th>Growth per year</th>"
                 f"<th>Worst fall along the way</th><th>Worst two weeks</th></tr>{rows}</table>", unsafe_allow_html=True)
     st.markdown('<p class="note">Tested on real prices, reviewed every two weeks, with trading costs and dividends '
                 'counted and tax left out. The limit is not a guarantee: it should hold about 9 times in 10, and '
