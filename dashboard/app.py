@@ -5,7 +5,7 @@ MarketPulse — market risk dashboard.
 Written for someone who wants to avoid large losses. It answers three
 questions, in this order:
   1. How risky does each market look for the next two weeks?
-  2. What could that mean for an amount of money I name?
+  2. How much should I hold, for a loss I say I can live with?
   3. How often has this page been right?
 
 It never says whether prices will rise or fall, and never says buy or sell.
@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
 
 from scorecard import config as C  # noqa: E402
-from scorecard import scoring  # noqa: E402
+from scorecard import planner, scoring  # noqa: E402
 
 DATA = C.OUT_DIR if C.OUT_DIR.is_absolute() else BASE_DIR / C.OUT_DIR
 
@@ -100,6 +100,7 @@ def load() -> dict | None:
         "backtest": backtest,
         "state": json.loads((DATA / "state.json").read_text()),
         "evidence": pd.read_csv(DATA / "level_evidence.csv"),
+        "limits": pd.read_csv(DATA / "limit_evidence.csv") if (DATA / "limit_evidence.csv").exists() else None,
     }
 
 
@@ -111,6 +112,10 @@ def fmt_move(asset: str, x: float) -> str:
     if pd.isna(x):
         return "n/a"
     return f"{x * 100:+.1f}%" if is_price(asset) else f"{x:+.2f} pts"
+
+
+def pct0(x: float) -> str:
+    return "none" if abs(x) < 0.005 else f"{x * 100:.0f}%"
 
 
 def chip(level: str) -> str:
@@ -212,26 +217,58 @@ st.markdown(
     'decisions made in a hurry.</div>', unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------
-# What it could mean for your money
+# How much should I hold?
 # ----------------------------------------------------------------------------
-st.markdown("## What it could mean for your money")
-price_assets = [a for a in today.index if is_price(a)]
-m1, m2 = st.columns([1, 1])
-pick = m1.selectbox("Market", price_assets, format_func=lambda a: C.ASSETS[a]["name"])
-amount = m2.number_input("Amount you hold or plan to put in", min_value=100, value=10000, step=500)
-r = today.loc[pick]
-deep = ev.loc[(pick, r["level"]), "deep"] if (pick, r["level"]) in ev.index else np.nan
-t1, t2, t3 = st.columns(3)
-t1.markdown(tile("In a typical two weeks", f"{amount * float(r['range_lo']):+,.0f} to {amount * float(r['range_hi']):+,.0f}",
-                 "The move stays inside this 8 times out of 10"), unsafe_allow_html=True)
-if not pd.isna(deep):
-    t2.markdown(tile("In a bad two weeks", f"{amount * deep:+,.0f} or worse",
-                     f"Happened 1 time in 10 when risk was {r['level']}, at the lowest point"),
-                unsafe_allow_html=True)
-t3.markdown(tile("Risk level today", r["level"], f"Moves {r['ratio']:.1f} times their usual size"),
+st.markdown("## How much should I hold?")
+st.markdown('<p class="lede">You choose the loss you can live with. The page works out how much to keep '
+            'invested so that a bad two weeks stays inside it, and how much to keep safe.</p>',
             unsafe_allow_html=True)
-st.markdown('<p class="note">Figures are in the same currency as the amount you enter. They describe how this '
-            'market has behaved, not what it will do.</p>', unsafe_allow_html=True)
+PLAN_LABEL = {"shares": "US shares", "shares_gold": "US shares and gold (3 parts to 1)"}
+PART = {"GSPC": "US share fund", "GOLD": "gold"}
+q1, q2, q3 = st.columns(3)
+amount = q1.number_input("Your money", min_value=100, value=10000, step=500)
+limit = q2.selectbox("Most you can stand to lose in a bad two weeks", planner.LIMITS, index=1,
+                     format_func=lambda x: f"{x * 100:.0f}%  ({amount * x:,.0f})")
+plan = q3.selectbox("Invested in", list(planner.PLANS), format_func=lambda k: PLAN_LABEL[k])
+split = planner.PLANS[plan]
+if all(a in today.index and not pd.isna(today.loc[a, "range_lo"]) for a in split):
+    frac = planner.share_to_hold(limit, split, {a: float(today.loc[a, "range_lo"]) for a in split})
+    parts = ", ".join(f"{amount * frac * w:,.0f} in {PART[a]}" for a, w in split.items())
+    k1, k2, k3 = st.columns(3)
+    k1.markdown(tile("Keep invested", f"{amount * frac:,.0f}", parts), unsafe_allow_html=True)
+    k2.markdown(tile("Keep safe", f"{amount * (1 - frac):,.0f}", "In cash or a savings account"),
+                unsafe_allow_html=True)
+    k3.markdown(tile("A bad two weeks", f"about -{amount * min(limit, frac * sum(w * abs(float(today.loc[a, 'range_lo'])) for a, w in split.items())):,.0f}",
+                     "Expect worse than this about 1 time in 10"), unsafe_allow_html=True)
+    st.markdown('<p class="note">The amount to keep invested goes down when risk rises and back up when it '
+                'calms. Look again every two weeks.</p>', unsafe_allow_html=True)
+else:
+    st.info("Today's figures for this choice are not available yet.")
+
+if data["limits"] is not None:
+    le = data["limits"]
+    le = le[le["plan"] == plan]
+    start_year = str(le["start"].iloc[0])[:4]
+    order = [("cash", None, "Kept it all in cash")] + [("limit", x, f"Followed a {x * 100:.0f}% limit") for x in planner.LIMITS] \
+        + [("full", None, "Stayed fully invested")]
+    rows = ""
+    for choice, x, label in order:
+        g = le[(le["choice"] == choice) & (le["limit"].isna() if x is None else np.isclose(le["limit"], x))]
+        if g.empty:
+            continue
+        g = g.iloc[0]
+        chosen = choice == "limit" and np.isclose(x, limit)
+        style = " style='background:#f0f6fe;font-weight:600;'" if chosen else ""
+        rows += (f"<tr{style}><td>{label}{' (your choice)' if chosen else ''}</td>"
+                 f"<td class='num'>{g['end_value']:,.0f}</td><td class='num'>{g['growth_per_year'] * 100:.1f}%</td>"
+                 f"<td class='num'>{pct0(g['worst_fall'])}</td><td class='num'>{pct0(g['worst_two_weeks'])}</td></tr>")
+    st.markdown(f"<p style='margin-top:1.2rem;'><b>What each choice would have done since {start_year}, starting with 10,000</b></p>"
+                "<table class='risk'><tr><th>What the person did</th><th>10,000 became</th><th>Growth per year</th>"
+                f"<th>Worst fall along the way</th><th>Worst two weeks</th></tr>{rows}</table>", unsafe_allow_html=True)
+    st.markdown('<p class="note">Tested on real prices, reviewed every two weeks, with trading costs and dividends '
+                'counted and tax left out. The limit is not a guarantee: it should hold about 9 times in 10, and '
+                'the worst two weeks in the table went well beyond it. This is a calculator for a limit you '
+                'choose. It is not advice about what you should do with your money.</p>', unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------
 # What each level has meant
