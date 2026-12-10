@@ -346,6 +346,16 @@ class BigQueryStorage(StorageBackend):
 
         # Set timestamp as index (ensure timezone-naive)
         df['timestamp'] = pd.to_datetime(df['timestamp']).dt.tz_localize(None)
+
+        # One row per calendar day. The table is append-only and holds repeated
+        # days (9,061 for GSPC in Dec 2026), which doubles up rows in every
+        # return and rolling window computed downstream. Rows arrive ordered by
+        # timestamp, so the last row of a day is its most recent value.
+        repeated = df['timestamp'].dt.normalize().duplicated(keep='last')
+        if repeated.any():
+            print(f"⚠️ BigQuery: ignoring {int(repeated.sum())} repeated-day rows (raw) → {feature_name}")
+            df = df[~repeated]
+
         df = df.set_index('timestamp')
 
         return df

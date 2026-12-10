@@ -305,8 +305,18 @@ def engineer_forecasted_features(
             continue
 
         try:
-            # Filter to lookback period
-            cutoff_date = min_forecast_date - pd.Timedelta(days=lookback_days)
+            # Filter to lookback period. Rolling windows are counted in the
+            # series' own periods, so a 252-period window on a weekly series
+            # needs 252 weeks of history, not 252 trading days. With the daily
+            # lookback, weekly NFCI kept ~59 points and every window of 63 or
+            # more came out empty.
+            days_per_period = {'weekly': 7, 'monthly': 31}.get(
+                feature_cadences.get(feature_name, 'daily'))
+            if days_per_period:
+                feature_lookback_days = max(lookback_days, max_window * days_per_period + 31)
+            else:
+                feature_lookback_days = lookback_days
+            cutoff_date = min_forecast_date - pd.Timedelta(days=feature_lookback_days)
             hist_df = hist_df[hist_df['ds'] >= cutoff_date].copy()
             hist_df = hist_df[hist_df['ds'] < min_forecast_date].copy()  # Exclude forecast dates
 

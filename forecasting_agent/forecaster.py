@@ -691,7 +691,7 @@ def run_inference_for_features(
         and 'forecast_value' is the predicted value
     """
     import torch
-    import pickle
+    import joblib
     from neuralforecast import NeuralForecast
     from neuralforecast.models import NBEATSx, NHITS, PatchTST
 
@@ -894,30 +894,24 @@ def run_inference_for_features(
         # 2. ARIMA model
         if os.path.exists(versioned_paths["arima"]) and weights.get("arima", 0) > 0:
             try:
-                with open(versioned_paths["arima"], "rb") as f:
-                    arima_model = pickle.load(f)
-                arima_forecast = arima_model.forecast(steps=horizon)
-                predictions["arima"] = arima_forecast
+                # Training writes this file with joblib.dump, which pickle.load
+                # cannot read.
+                arima_model = joblib.load(versioned_paths["arima"])
+                # The stored fit ends on the training date, so forecasting from it
+                # would start months in the past. Re-estimate the same order on
+                # the history available today.
+                arima_model.fit(df["y"].to_numpy())
+                predictions["arima"] = np.asarray(arima_model.predict(n_periods=horizon), dtype=float)
                 print(f"  ✅ ARIMA inference complete")
             except Exception as e:
                 print(f"  ⚠️ ARIMA inference failed: {e}")
 
         # 3. Prophet model
-        if os.path.exists(versioned_paths["prophet"]) and weights.get("prophet", 0) > 0:
-            try:
-                with open(versioned_paths["prophet"], "rb") as f:
-                    prophet_model = pickle.load(f)
-
-                # Create future dataframe
-                last_date = df["ds"].max()
-                future_dates = pd.date_range(start=last_date + pd.Timedelta(days=1), periods=horizon, freq='D')
-                future_df = pd.DataFrame({"ds": future_dates})
-
-                prophet_forecast = prophet_model.predict(future_df)
-                predictions["prophet"] = prophet_forecast["yhat"].values
-                print(f"  ✅ Prophet inference complete")
-            except Exception as e:
-                print(f"  ⚠️ Prophet inference failed: {e}")
+        # Not used at inference. Its stored file was unreadable for the same
+        # reason as ARIMA's, so it has never contributed to a forecast. Refitted
+        # on current data it was 2-4x worse than a no-change forecast on CPI,
+        # UNRATE and INDPRO (48 monthly origins, checked Dec 2026), so its
+        # weight goes to the remaining models in the normalisation below.
 
         # Ensemble predictions using learned weights
         if not predictions:
