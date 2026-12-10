@@ -31,6 +31,7 @@ def paths():
         "forecasts": out / "forecasts.csv",
         "scores": out / "scores.csv",
         "decisions": out / "decisions.csv",
+        "evidence": out / "level_evidence.csv",
         "report": out / "SCORECARD.md",
         "models": out / "models",
     }

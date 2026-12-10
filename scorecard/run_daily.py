@@ -129,9 +129,12 @@ def main(now_utc: datetime | None = None, market=None) -> None:
         columns=["date", "subject", "decision", "evidence"])
     past = level_history(state["published"]["entrant"], inputs, outs, backtest, live)
     since = cal.set_index("ds")["date"].get(past["ds"].min()) if len(past) else None
+    since = since.strftime("%Y-%m-%d") if since is not None else ""
+    evidence = scoring.level_evidence(past)
+    evidence.assign(since=since, method=state["published"]["entrant"]).to_csv(p["evidence"], index=False)
     p["report"].write_text(report.build(
         state, asof, shown, today_rows, naive_today, live, backtest, decisions, len(recorded), missed, stale,
-        scoring.level_evidence(past), since.strftime("%Y-%m-%d") if since is not None else ""))
+        evidence, since))
     print(f"Report written to {p['report']}.", flush=True)
 
 
