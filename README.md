@@ -91,14 +91,17 @@ One command runs complete pipeline:
 
 ---
 
-## 📊 Dashboard
+## Dashboard
 
-Interactive Streamlit dashboard showing:
-- Current regime + 10-day forecast
-- Regime probabilities and confidence
-- Markov transition matrices
-- Regime-specific allocation strategies
-- Historical performance by regime
+A market risk page for people who want to avoid large losses:
+- A risk level (Low, Normal, High) and a likely two-week range for eight markets
+- What that range means for an amount of money you enter
+- What followed each risk level in the past
+- Every past range charted against what then happened, misses included
+
+It does not predict whether prices will rise or fall. The rules it is scored by are in
+[scorecard/PROTOCOL.md](scorecard/PROTOCOL.md); the daily report is
+[outputs/scorecard/SCORECARD.md](outputs/scorecard/SCORECARD.md).
 
 ![Dashboard Overview](assets/dashboard.png)
 

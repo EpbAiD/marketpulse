@@ -1,1023 +1,339 @@
 #!/usr/bin/env python3
 """
-MarketPulse — Institutional Regime Dashboard (v2)
+MarketPulse — market risk dashboard.
 
-Designed for a professional tactical allocator making daily positioning
-decisions across US risk-on / risk-off exposures (SPY, QQQ, TLT, cash).
+Written for someone who wants to avoid large losses. It answers three
+questions, in this order:
+  1. How risky does each market look for the next two weeks?
+  2. What could that mean for an amount of money I name?
+  3. How often has this page been right?
 
-Design principles (see docs/RETRAINING_THRESHOLDS.md for policy anchor):
-  1. Answer "what should I do differently today?" in the first 5 seconds.
-  2. Prefer probability ribbons over hard regime labels.
-  3. Every recommendation carries its confidence, source, and how-to-defend.
-  4. System-health and monitoring live in a thin footer, not the headline.
-  5. Nothing animates. No emoji. Reserved palette. Print-friendly.
-
-The dashboard is deliberately "illustrative allocator", not "personalized
-advice" — it displays the same allocation the walk-forward backtest uses,
-labeled as such (compliance-safe framing standard in this space).
+It never says whether prices will rise or fall, and never says buy or sell.
+Everything shown comes from the files the daily risk job commits.
 """
 
 from __future__ import annotations
 
-import glob
 import json
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from plotly.subplots import make_subplots
 
 BASE_DIR = Path(__file__).parent.parent
 sys.path.append(str(BASE_DIR))
 
-from data_agent.storage import get_storage  # noqa: E402
+from scorecard import config as C  # noqa: E402
+from scorecard import scoring  # noqa: E402
 
-DASHBOARD_VERSION = "2026-07-13-v2.0-institutional"
+DATA = C.OUT_DIR if C.OUT_DIR.is_absolute() else BASE_DIR / C.OUT_DIR
 
-# ============================================================================
-# PAGE CONFIG + STYLE
-# ============================================================================
+st.set_page_config(page_title="MarketPulse — Market Risk", page_icon=None, layout="wide",
+                   initial_sidebar_state="collapsed")
 
-st.set_page_config(
-    page_title="MarketPulse — Regime Dashboard",
-    page_icon=None,
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+# One blue for what we said, one orange for misses, grays for everything else.
+BLUE, BLUE_WASH, ORANGE = "#257de0", "#cce3fd", "#f47230"
+INK, INK_SOFT, GRID = "#191919", "#666666", "#ebebeb"
+CHIP = {"Low": ("#eef1f4", "#3d4852"), "Normal": ("#eef1f4", "#3d4852"),
+        "High": ("#fde9c8", "#7a4a00"), "n/a": ("#f3f3f3", "#666666")}
 
-# Reserved two-tone palette. Bloomberg-adjacent muted blue on neutral gray.
-# Never rainbow. Alert red used sparingly.
-ACCENT_PRIMARY = "#1F4E79"      # deep muted blue, headline numbers
-ACCENT_SECONDARY = "#5B9BD5"    # softer blue, supporting data
-NEUTRAL_DARK = "#2C3E50"
-NEUTRAL_MID = "#7F8C8D"
-NEUTRAL_LIGHT = "#ECF0F1"
-ALERT_AMBER = "#E67E22"
-ALERT_RED = "#C0392B"
-POSITIVE = "#27AE60"
+# Plain names for the methods. The page describes what a method does, not how it is built.
+METHOD = {
+    "naive": "Baseline: same as the last 10 days",
+    "average": "Baseline: five-year average",
+    "simple": "Statistical model",
+    "nhits": "Neural network A",
+    "nbeatsx": "Neural network B",
+    "patchtst": "Neural network C",
+    "blend": "Statistical and neural combined",
+}
 
-# Regime spectrum colors — same ranking whether 3 or 5 regimes:
-# Bull (safest) → Bear (riskiest)
-REGIME_SPECTRUM_5 = ["#1E5F3E", "#5FB878", "#F0C674", "#DC7633", "#8B0000"]
-REGIME_SPECTRUM_3 = ["#1E5F3E", "#F0C674", "#8B0000"]
-
-CUSTOM_CSS = """
+st.markdown("""
 <style>
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {visibility: hidden;}
-
-    .main {padding-top: 0.5rem; padding-bottom: 1rem;}
-    .block-container {padding-top: 1rem; padding-bottom: 1rem; max-width: 1400px;}
-
-    h1 {font-weight: 300; font-size: 2.0rem; color: #2C3E50; letter-spacing: -0.5px;}
-    h2 {font-weight: 400; font-size: 1.35rem; color: #34495E;
-        margin-top: 2rem; margin-bottom: 0.75rem;
-        border-bottom: 1px solid #ECF0F1; padding-bottom: 0.35rem;}
-    h3 {font-weight: 500; font-size: 1.05rem; color: #34495E;}
-
-    /* Header strip */
-    .top-strip {
-        background: #F8F9FA;
-        border-left: 4px solid #1F4E79;
-        padding: 0.85rem 1.15rem;
-        border-radius: 3px;
-        margin-bottom: 1.2rem;
-    }
-    .top-strip .label {color: #7F8C8D; font-size: 0.75rem;
-        text-transform: uppercase; letter-spacing: 0.5px;}
-    .top-strip .value {color: #2C3E50; font-weight: 500;}
-    .top-strip .regime-name {font-size: 1.5rem; font-weight: 500; color: #1F4E79;}
-
-    /* Allocation table */
-    .alloc-cell {
-        background: #F8F9FA;
-        padding: 0.9rem;
-        border-radius: 4px;
-        text-align: center;
-    }
-    .alloc-ticker {color: #7F8C8D; font-size: 0.75rem;
-        text-transform: uppercase; letter-spacing: 0.5px;}
-    .alloc-pct {color: #1F4E79; font-size: 1.75rem; font-weight: 500;}
-    .alloc-delta-pos {color: #27AE60; font-size: 0.85rem;}
-    .alloc-delta-neg {color: #C0392B; font-size: 0.85rem;}
-    .alloc-delta-flat {color: #7F8C8D; font-size: 0.85rem;}
-
-    /* Disclaimer */
-    .disclaimer {
-        color: #7F8C8D;
-        font-size: 0.75rem;
-        font-style: italic;
-        border-top: 1px solid #ECF0F1;
-        padding-top: 0.5rem;
-        margin-top: 1rem;
-    }
-
-    /* Metric-value styling */
-    div[data-testid="stMetric"] {
-        background: #F8F9FA;
-        padding: 0.75rem;
-        border-radius: 3px;
-        border-left: 3px solid #5B9BD5;
-    }
-    div[data-testid="stMetricLabel"] {color: #7F8C8D; font-size: 0.7rem;
-        text-transform: uppercase;}
-
-    /* Footer strip */
-    .footer-strip {
-        background: #F8F9FA;
-        padding: 0.75rem 1rem;
-        border-radius: 3px;
-        margin-top: 2rem;
-        border-top: 2px solid #ECF0F1;
-        font-size: 0.85rem;
-    }
-
-    /* Compact table */
-    div[data-testid="stDataFrame"] {border: 1px solid #ECF0F1; border-radius: 3px;}
+    #MainMenu, footer, header {visibility: hidden;}
+    .block-container {padding-top: 1.2rem; padding-bottom: 2rem; max-width: 1180px;}
+    h1 {font-weight: 400; font-size: 2.0rem; color: #191919; letter-spacing: -0.4px; margin-bottom: 0;}
+    h2 {font-weight: 500; font-size: 1.3rem; color: #191919; margin-top: 2.2rem;
+        border-bottom: 1px solid #ebebeb; padding-bottom: 0.35rem;}
+    .lede {color: #444; font-size: 1.02rem; max-width: 780px;}
+    .tile {background: #f7f8fa; border-radius: 6px; padding: 0.9rem 1.1rem; height: 100%;}
+    .tile .k {color: #666; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px;}
+    .tile .v {color: #191919; font-size: 1.75rem; font-weight: 500; line-height: 1.25;}
+    .tile .s {color: #666; font-size: 0.85rem;}
+    table.risk {border-collapse: collapse; width: 100%; font-size: 0.95rem;}
+    table.risk th {text-align: left; color: #666; font-weight: 500; font-size: 0.74rem;
+        text-transform: uppercase; letter-spacing: 0.5px; padding: 0.45rem 0.6rem;
+        border-bottom: 1px solid #dcdcdc;}
+    table.risk td {padding: 0.55rem 0.6rem; border-bottom: 1px solid #f0f0f0; color: #191919;}
+    table.risk td.num {font-variant-numeric: tabular-nums;}
+    .chip {display: inline-block; padding: 0.12rem 0.6rem; border-radius: 10px; font-size: 0.82rem;
+        font-weight: 600;}
+    .note {color: #666; font-size: 0.86rem;}
+    .callout {background: #f7f8fa; border-left: 3px solid #257de0; padding: 0.8rem 1.1rem;
+        border-radius: 3px; font-size: 0.98rem;}
+    .small {color: #666; font-size: 0.78rem; border-top: 1px solid #ebebeb; padding-top: 0.6rem;
+        margin-top: 2.2rem;}
 </style>
-"""
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
 
-# ============================================================================
-# DATA LOADING (mirrors app.py's fallback pattern)
-# ============================================================================
-
-@st.cache_data(ttl=300, show_spinner=False)
-def load_data() -> dict:
-    """Load forecast + history + market data with BigQuery → local fallback."""
-    data: dict = {}
-    storage = None
-
-    try:
-        storage = get_storage()
-    except Exception:
-        storage = None
-
-    # --- Forecast ---
-    if storage and hasattr(storage, "get_latest_forecasts"):
-        try:
-            latest = storage.get_latest_forecasts(limit=1)
-            if len(latest) > 0:
-                fid = latest.iloc[0]["forecast_id"]
-                ftime = latest.iloc[0]["forecast_generated_at"]
-                df = storage.get_forecast_by_id(fid)
-                df = df.rename(columns={"predicted_date": "ds", "predicted_regime": "regime"})
-                df["ds"] = pd.to_datetime(df["ds"])
-                data["forecast"] = df.sort_values("ds").reset_index(drop=True)
-                data["forecast_time"] = ftime
-                data["forecast_source"] = "bigquery"
-        except Exception:
-            pass
-
-    if "forecast" not in data:
-        # Regime prediction files live under either legacy inference/ or the
-        # current forecasting/inference/ directory depending on when they were
-        # produced. Search both.
-        cand: list[Path] = []
-        for sub in ("outputs/inference", "outputs/forecasting/inference"):
-            cand.extend((BASE_DIR / sub).glob("regime_predictions_*.parquet"))
-        files = sorted(cand, key=lambda p: p.stat().st_mtime, reverse=True)
-        if files:
-            df = pd.read_parquet(files[0])
-            df = df.rename(columns={"predicted_date": "ds", "predicted_regime": "regime"})
-            if "ds" not in df.columns and "date" in df.columns:
-                df = df.rename(columns={"date": "ds"})
-            df["ds"] = pd.to_datetime(df["ds"])
-            import re
-            m = re.search(r"regime_predictions_(\d{8}_\d{6})", files[0].name)
-            ftime = (
-                pd.to_datetime(m.group(1), format="%Y%m%d_%H%M%S")
-                if m
-                else pd.Timestamp(files[0].stat().st_mtime, unit="s")
-            )
-            data["forecast"] = df.sort_values("ds").reset_index(drop=True)
-            data["forecast_time"] = ftime
-            data["forecast_source"] = "local"
-
-    # --- Historical regime assignments ---
-    if storage and hasattr(storage, "_execute_query"):
-        try:
-            q = f"SELECT * FROM `{storage.dataset_id}.cluster_assignments` ORDER BY timestamp"
-            df = storage._execute_query(q)
-            if len(df) > 0:
-                df = df.rename(columns={"timestamp": "ds"})
-                df["ds"] = pd.to_datetime(df["ds"])
-                data["history"] = df
-        except Exception:
-            pass
-
-    if "history" not in data:
-        f = BASE_DIR / "outputs" / "clustering" / "cluster_assignments.parquet"
-        if f.exists():
-            df = pd.read_parquet(f)
-            if isinstance(df.index, pd.DatetimeIndex):
-                df = df.reset_index().rename(columns={df.index.name or "index": "ds"})
-                if "timestamp" in df.columns:
-                    df = df.rename(columns={"timestamp": "ds"})
-            df["ds"] = pd.to_datetime(df["ds"])
-            data["history"] = df
-
-    # --- Market data ---
-    market: dict = {}
-    for f in (BASE_DIR / "outputs" / "fetched" / "cleaned").glob("*.parquet"):
-        try:
-            df = pd.read_parquet(f)
-            if isinstance(df.index, pd.DatetimeIndex):
-                df = df.reset_index()
-                df = df.rename(columns={df.columns[0]: "ds"})
-            df["ds"] = pd.to_datetime(df["ds"])
-            market[f.stem] = df
-        except Exception:
-            continue
-    data["market"] = market
-
-    return data
+# ----------------------------------------------------------------------------
+# Data
+# ----------------------------------------------------------------------------
+@st.cache_data(ttl=900)
+def load() -> dict | None:
+    need = ["forecasts.csv", "state.json", "backtest.parquet", "level_evidence.csv"]
+    if any(not (DATA / f).exists() for f in need):
+        return None
+    text = {c: str for c in ("asof_date", "asset", "entrant", "role", "version")}
+    forecasts = pd.read_csv(DATA / "forecasts.csv", dtype=text, keep_default_na=False,
+                            na_values={c: [""] for c in ("range_lo", "range_hi", "usual_vol")})
+    scores = pd.read_csv(DATA / "scores.csv", dtype=text) if (DATA / "scores.csv").exists() else pd.DataFrame()
+    backtest = pd.read_parquet(DATA / "backtest.parquet")
+    backtest["asof_date"] = pd.to_datetime(backtest["asof_date"]).dt.strftime("%Y-%m-%d")
+    return {
+        "forecasts": forecasts,
+        "scores": scores,
+        "backtest": backtest,
+        "state": json.loads((DATA / "state.json").read_text()),
+        "evidence": pd.read_csv(DATA / "level_evidence.csv"),
+    }
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def load_regime_labels() -> tuple[dict, dict]:
-    """Load regime name/color map from disk; degrade gracefully to defaults."""
-    label_file = BASE_DIR / "outputs" / "models" / "regime_label_map.json"
-    names: dict = {}
-    if label_file.exists():
-        raw = json.loads(label_file.read_text())
-        for k, v in raw.items():
-            if k.startswith("_"):
-                continue
-            try:
-                names[int(k)] = v
-            except ValueError:
-                pass
-
-    if not names:
-        names = {0: "Transitional", 1: "Bull Market", 2: "Bear Market"}
-
-    n = len(names)
-    palette = REGIME_SPECTRUM_5 if n >= 5 else REGIME_SPECTRUM_3
-
-    ranked = _rank_regimes_by_risk(names)
-    colors = {rid: palette[min(rank, len(palette) - 1)] for rid, rank in ranked.items()}
-    return names, colors
+def is_price(asset: str) -> bool:
+    return C.ASSETS[asset]["kind"] == "return"
 
 
-def _rank_regimes_by_risk(names: dict) -> dict:
-    """Rank regime IDs safest → riskiest by name keywords. Returns {id: rank}.
-
-    "Crisis Event" is treated as the most extreme risk state so it always sits
-    at the top of the risk spectrum in visualisations.
-    """
-    risk_words = ["bull", "growth", "calm", "steady", "transitional", "neutral",
-                  "caution", "stress", "bear", "declining", "crisis"]
-    scored = []
-    for rid, name in names.items():
-        low = name.lower()
-        score = 99
-        for i, w in enumerate(risk_words):
-            if w in low:
-                score = i
-                break
-        scored.append((score, rid))
-    scored.sort()
-    return {rid: rank for rank, (_, rid) in enumerate(scored)}
+def fmt_move(asset: str, x: float) -> str:
+    if pd.isna(x):
+        return "n/a"
+    return f"{x * 100:+.1f}%" if is_price(asset) else f"{x:+.2f} pts"
 
 
-# ============================================================================
-# ALLOCATION POLICY — matches active_reallocator_backtest.py
-# ============================================================================
-
-def allocation_for_regime(regime_id: int, rank: int, n_regimes: int,
-                          confidence: float) -> dict:
-    """
-    Return an illustrative allocation across SPY/QQQ/TLT/cash.
-
-    Rank-based (0 = safest → n-1 = riskiest) so the same policy handles 3 and
-    5-regime models without a config change. Confidence-weighted: at low
-    confidence (<60%) we blend toward the 60/40 neutral to reflect uncertainty.
-
-    IMPORTANT: This is the allocation used in the walk-forward backtest. It is
-    NOT personalized advice — see disclaimer in the UI.
-    """
-    if n_regimes >= 5:
-        spectrum = [
-            {"SPY": 0.55, "QQQ": 0.15, "TLT": 0.25, "CASH": 0.05},  # safest / bull
-            {"SPY": 0.50, "QQQ": 0.15, "TLT": 0.30, "CASH": 0.05},
-            {"SPY": 0.40, "QQQ": 0.10, "TLT": 0.40, "CASH": 0.10},
-            {"SPY": 0.25, "QQQ": 0.05, "TLT": 0.55, "CASH": 0.15},
-            {"SPY": 0.15, "QQQ": 0.05, "TLT": 0.60, "CASH": 0.20},  # riskiest / bear
-        ]
-    else:
-        spectrum = [
-            {"SPY": 0.55, "QQQ": 0.15, "TLT": 0.25, "CASH": 0.05},
-            {"SPY": 0.35, "QQQ": 0.10, "TLT": 0.45, "CASH": 0.10},
-            {"SPY": 0.15, "QQQ": 0.05, "TLT": 0.60, "CASH": 0.20},
-        ]
-    idx = min(rank, len(spectrum) - 1)
-    base = spectrum[idx]
-
-    # Confidence blend: <60% shifts toward neutral 60/40 = SPY 50 / TLT 40 / cash 10
-    if confidence < 0.60:
-        neutral = {"SPY": 0.50, "QQQ": 0.10, "TLT": 0.30, "CASH": 0.10}
-        w = max(0.30, confidence / 0.60)  # never fully wash out the signal
-        base = {k: round(w * base[k] + (1 - w) * neutral[k], 3) for k in base}
-
-    # Ensure sums to 1.0 exactly (rounding drift)
-    s = sum(base.values())
-    if abs(s - 1.0) > 0.001:
-        base = {k: v / s for k, v in base.items()}
-    return base
+def chip(level: str) -> str:
+    bg, fg = CHIP[level]
+    return f'<span class="chip" style="background:{bg};color:{fg};">{level}</span>'
 
 
-# ============================================================================
-# LOAD
-# ============================================================================
+def tile(label: str, value: str, sub: str) -> str:
+    return f'<div class="tile"><div class="k">{label}</div><div class="v">{value}</div><div class="s">{sub}</div></div>'
 
-try:
-    with st.spinner("Loading forecast data..."):
-        data = load_data()
-except Exception as exc:
-    st.error(f"Data load failed: {exc}")
+
+data = load()
+
+st.markdown("# Market risk today")
+st.markdown('<p class="lede">For people who want to avoid large losses. Each trading day this page says how '
+            'rough the next two weeks are likely to be in eight markets, and shows how often it has been '
+            'right. It does not predict whether prices will rise or fall.</p>', unsafe_allow_html=True)
+
+if data is None:
+    st.info("The first risk report will appear here after the next US market close.")
     st.stop()
 
-if "forecast" not in data or data["forecast"] is None or len(data["forecast"]) == 0:
-    st.warning(
-        "Today's forecast hasn't arrived yet. The next refresh runs before "
-        "US market open — check back shortly."
-    )
-    st.stop()
+state, forecasts, evidence = data["state"], data["forecasts"], data["evidence"]
+pub = state["published"]["entrant"]
+asof = forecasts["asof_date"].max()
+today = forecasts[(forecasts["asof_date"] == asof) & (forecasts["entrant"] == pub)
+                  & (forecasts["role"] != "challenger")].set_index("asset")
+today = today.reindex([a for a in C.ASSETS if a in today.index])
+today["ratio"] = today["vol"].astype(float) / today["usual_vol"].astype(float)
+today["level"] = today["ratio"].map(scoring.risk_level)
+ev = evidence.set_index(["asset", "level"])
 
-forecast = data["forecast"]
-history = data.get("history")
-market = data.get("market", {})
-forecast_time = data.get("forecast_time")
+live = data["scores"]
+live_pub = live[(live["entrant"] == pub) & (live["role"] != "challenger")] if len(live) else live
+back_pub = data["backtest"][data["backtest"]["entrant"] == pub]
+use_live = len(live_pub) and live_pub["asof_date"].nunique() >= C.HEALTH_WINDOW
+record = live_pub if use_live else back_pub
+record_name = "live record" if use_live else "test on past data"
+held = record["inside"].mean() * 100
 
-names, colors = load_regime_labels()
-n_regimes = len(names)
-rank_map = _rank_regimes_by_risk(names)  # {id: rank} safest→riskiest
+# ----------------------------------------------------------------------------
+# Headline
+# ----------------------------------------------------------------------------
+high = [C.ASSETS[a]["name"] for a in today.index if today.loc[a, "level"] == "High"]
+sp = today.loc["GSPC"] if "GSPC" in today.index else None
+c1, c2, c3 = st.columns(3)
+if sp is not None:
+    c1.markdown(tile("US shares (S&P 500)", f"{sp['level']} risk",
+                     f"Moves expected to be {sp['ratio']:.1f} times their usual size"), unsafe_allow_html=True)
+c2.markdown(tile("Markets at high risk", f"{len(high)} of {len(today)}",
+                 ", ".join(high) if high else "None today"), unsafe_allow_html=True)
+c3.markdown(tile("Ranges that held", f"{held:.0f}%",
+                 f"Target 80%. From the {record_name}, {record['asof_date'].nunique():,} days."),
+            unsafe_allow_html=True)
+st.markdown(f'<p class="note" style="margin-top:0.6rem;">Based on prices at the US close of {asof}. '
+            'Looks ahead 10 trading days, about two weeks.</p>', unsafe_allow_html=True)
 
-current = forecast.iloc[0]
-current_regime = int(current["regime"])
-current_conf = float(current.get("regime_probability", 0.5))
-current_rank = rank_map.get(current_regime, 0)
-
-
-# ============================================================================
-# HEADER STRIP — always visible, 5-second glance
-# ============================================================================
-
-st.markdown("# MarketPulse Regime Dashboard")
-st.caption(
-    "Your daily read on the US market environment and where a tactical "
-    "risk-on / risk-off posture across SPY, QQQ, TLT and cash sits today."
-)
-
-# Detect regime change vs yesterday (from history)
-prev_regime = None
-if history is not None and len(history) > 0:
-    prev_regime = int(history["regime"].iloc[-1])
-
-delta_txt = ""
-delta_color = NEUTRAL_MID
-if prev_regime is not None and prev_regime != current_regime:
-    prev_name = names.get(prev_regime, f"Regime {prev_regime}")
-    delta_txt = f"Shifted from {prev_name}"
-    delta_color = ALERT_AMBER
-else:
-    delta_txt = "No change vs prior session"
-
-as_of = forecast_time.strftime("%Y-%m-%d %H:%M UTC") if forecast_time is not None else "—"
-
-st.markdown(
-    f"""
-    <div class="top-strip">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
-        <div>
-          <div class="label">Today's Environment</div>
-          <div class="regime-name">{names.get(current_regime, f'Regime {current_regime}')}</div>
-          <div class="value" style="color: {delta_color}; font-size: 0.85rem; margin-top: 0.25rem;">
-            {delta_txt}
-          </div>
-        </div>
-        <div style="text-align: right;">
-          <div class="label">Conviction</div>
-          <div class="value" style="font-size: 1.5rem;">{current_conf*100:.0f}%</div>
-        </div>
-        <div style="text-align: right;">
-          <div class="label">As Of</div>
-          <div class="value" style="font-size: 0.95rem;">{as_of}</div>
-        </div>
-      </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-# ============================================================================
-# SECTION 1 — TODAY'S READ (allocation table + regime probability bars)
-# ============================================================================
-
-st.markdown("## Today's Read")
-
-col_left, col_right = st.columns([1.05, 1])
-
-# --- Left: Regime probability distribution ---
-with col_left:
-    st.markdown("**Where today sits across the regime spectrum**")
-
-    # Prefer per-regime probability columns if the forecast payload includes
-    # them (regime_0_prob, ...). Otherwise fall back to allocating remaining
-    # mass by historical regime prevalence.
-    probs = np.zeros(n_regimes)
-    per_cols = [f"regime_{rid}_prob" for rid in range(n_regimes)]
-    if all(c in forecast.columns for c in per_cols):
-        for rid in range(n_regimes):
-            probs[rid] = float(current[f"regime_{rid}_prob"])
-    else:
-        probs[current_regime] = current_conf
-        remaining = 1.0 - current_conf
-        if history is not None and remaining > 0:
-            counts = history["regime"].value_counts()
-            for rid in range(n_regimes):
-                if rid != current_regime:
-                    probs[rid] = remaining * (counts.get(rid, 0) / max(counts.sum(), 1))
-            s = probs.sum()
-            if s > 0:
-                probs = probs / s
-
-    # Order safest → riskiest for the bar chart
-    ordered_ids = sorted(range(n_regimes), key=lambda rid: rank_map.get(rid, 99))
-    fig = go.Figure()
-    for rid in ordered_ids:
-        rname = names.get(rid, f"Regime {rid}")
-        fig.add_trace(go.Bar(
-            x=[rname],
-            y=[probs[rid] * 100],
-            marker_color=colors.get(rid, ACCENT_SECONDARY),
-            text=f"{probs[rid]*100:.0f}%",
-            textposition="outside",
-            hovertemplate=f"{rname}: {probs[rid]*100:.1f}%<extra></extra>",
-            showlegend=False,
-        ))
+# ----------------------------------------------------------------------------
+# Risk right now
+# ----------------------------------------------------------------------------
+st.markdown("## Risk right now")
+left, right = st.columns([1.05, 1])
+with left:
+    rows = ""
+    for a, r in today.iterrows():
+        rows += (f"<tr><td>{C.ASSETS[a]['name']}</td><td>{chip(r['level'])}</td>"
+                 f"<td class='num'>{r['ratio']:.1f}x usual</td>"
+                 f"<td class='num'>{fmt_move(a, r['range_lo'])} to {fmt_move(a, r['range_hi'])}</td></tr>")
+    st.markdown("<table class='risk'><tr><th>Market</th><th>Risk level</th><th>Size of moves expected</th>"
+                f"<th>Likely range, next 10 trading days</th></tr>{rows}</table>", unsafe_allow_html=True)
+    st.markdown('<p class="note">The likely range should contain the actual move 8 times out of 10. '
+                'High starts at 1.25 times the usual size of moves for that market; Low is below 0.8 times.</p>',
+                unsafe_allow_html=True)
+with right:
+    bars = today[[is_price(a) for a in today.index]].iloc[::-1]
+    names = [C.ASSETS[a]["name"] for a in bars.index]
+    lo, hi = bars["range_lo"].astype(float) * 100, bars["range_hi"].astype(float) * 100
+    fig = go.Figure(go.Bar(
+        y=names, x=hi - lo, base=lo, orientation="h", width=0.34, marker_color=BLUE,
+        customdata=np.column_stack([lo, hi]),
+        hovertemplate="%{y}<br>%{customdata[0]:+.1f}% to %{customdata[1]:+.1f}%<extra></extra>"))
+    for n, a, b in zip(names, lo, hi):
+        fig.add_annotation(x=a, y=n, text=f"{a:+.1f}%", showarrow=False, xanchor="right", xshift=-6,
+                           font=dict(size=12, color=INK_SOFT))
+        fig.add_annotation(x=b, y=n, text=f"{b:+.1f}%", showarrow=False, xanchor="left", xshift=6,
+                           font=dict(size=12, color=INK_SOFT))
+    span = max(abs(lo.min()), hi.max()) * 1.28
     fig.update_layout(
-        height=260,
-        margin=dict(l=10, r=10, t=20, b=30),
-        yaxis=dict(range=[0, 100], title="Probability (%)", ticksuffix="%"),
-        xaxis=dict(title=""),
-        plot_bgcolor="white",
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-# --- Right: Recommended positioning ---
-with col_right:
-    st.markdown("**How the strategy would be positioned today**")
-    alloc = allocation_for_regime(current_regime, current_rank, n_regimes, current_conf)
-
-    prev_alloc = None
-    if prev_regime is not None:
-        prev_rank = rank_map.get(prev_regime, 0)
-        prev_alloc = allocation_for_regime(prev_regime, prev_rank, n_regimes, current_conf)
-
-    cols = st.columns(4)
-    tickers = [
-        ("SPY", "US Large Cap"),
-        ("QQQ", "US Tech"),
-        ("TLT", "Long Bonds"),
-        ("CASH", "Cash"),
-    ]
-    for i, (t, label) in enumerate(tickers):
-        pct = alloc[t] * 100
-        delta_html = ""
-        if prev_alloc is not None:
-            d = (alloc[t] - prev_alloc[t]) * 100
-            if abs(d) < 0.5:
-                delta_html = f'<div class="alloc-delta-flat">flat</div>'
-            elif d > 0:
-                delta_html = f'<div class="alloc-delta-pos">▲ {d:+.0f}%</div>'
-            else:
-                delta_html = f'<div class="alloc-delta-neg">▼ {d:+.0f}%</div>'
-        with cols[i]:
-            st.markdown(
-                f"""
-                <div class="alloc-cell">
-                  <div class="alloc-ticker">{t}</div>
-                  <div class="alloc-pct">{pct:.0f}%</div>
-                  {delta_html}
-                  <div style="color:#7F8C8D; font-size:0.7rem; margin-top:0.25rem;">{label}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    st.markdown(
-        """
-        <div class="disclaimer">
-        The weights above are how the strategy would position itself today
-        given the current regime read. Use them as a reference point and
-        adapt to your book, mandate, and risk budget.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-# ============================================================================
-# SECTION 2 — 10-DAY TRAJECTORY (probability ribbon + transition matrix)
-# ============================================================================
-
-st.markdown("## Ten-Day Trajectory")
-
-col_a, col_b = st.columns([1.5, 1])
-
-with col_a:
-    st.markdown("**How the regime probability shifts over the next 10 days**")
-
-    # Reconstruct probability ribbon: forecast has (ds, regime, regime_probability)
-    # per day. If future probabilities aren't stored per-regime we estimate them
-    # like the "today" bar — confidence on labeled regime, remaining spread by
-    # historical prevalence.
-    horizon = forecast.reset_index(drop=True).copy()
-    horizon["day_label"] = [f"Day {i+1}" for i in range(len(horizon))]
-
-    # Prefer per-regime probability columns from the forecast file when present
-    # (regime_0_prob, regime_1_prob, ...). Fall back to historical prevalence.
-    per_regime_cols = [f"regime_{rid}_prob" for rid in range(n_regimes)]
-    has_per_regime = all(c in horizon.columns for c in per_regime_cols)
-
-    prob_matrix = np.zeros((len(horizon), n_regimes))
-    if has_per_regime:
-        for rid in range(n_regimes):
-            prob_matrix[:, rid] = horizon[f"regime_{rid}_prob"].astype(float).values
-    else:
-        counts = (
-            history["regime"].value_counts()
-            if history is not None
-            else pd.Series({rid: 1 for rid in range(n_regimes)})
-        )
-        total = max(counts.sum(), 1)
-        for i, row in horizon.iterrows():
-            rid = int(row["regime"])
-            conf = float(row.get("regime_probability", 0.5))
-            prob_matrix[i, rid] = conf
-            remaining = 1.0 - conf
-            if remaining > 0:
-                for other in range(n_regimes):
-                    if other != rid:
-                        prob_matrix[i, other] = remaining * (counts.get(other, 0) / total)
-                s = prob_matrix[i].sum()
-                if s > 0:
-                    prob_matrix[i] = prob_matrix[i] / s
-
-    fig = go.Figure()
-    for rid in ordered_ids:  # safest at bottom, riskiest at top
-        rname = names.get(rid, f"Regime {rid}")
-        fig.add_trace(go.Scatter(
-            x=horizon["day_label"],
-            y=prob_matrix[:, rid] * 100,
-            mode="lines",
-            stackgroup="one",
-            groupnorm="percent",
-            name=rname,
-            line=dict(width=0.5, color=colors.get(rid, ACCENT_SECONDARY)),
-            hovertemplate=f"{rname}: %{{y:.0f}}%<extra></extra>",
-        ))
-    fig.update_layout(
-        height=320,
-        margin=dict(l=10, r=10, t=20, b=30),
-        yaxis=dict(range=[0, 100], title="Probability (%)", ticksuffix="%"),
-        xaxis=dict(title=""),
-        legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center"),
-        plot_bgcolor="white",
-        hovermode="x unified",
-    )
-    st.plotly_chart(fig, use_container_width=True)
-    st.caption(
-        "How the probability of each regime evolves over the next ten trading "
-        "days. Watch for a band that widens quickly — that's where the "
-        "environment is most likely to shift."
-    )
-
-with col_b:
-    st.markdown("**Where the environment tends to go from here**")
-
-    if history is not None and len(history) > 1:
-        regimes = history["regime"].astype(int).values
-        trans = np.zeros((n_regimes, n_regimes))
-        for i in range(len(regimes) - 1):
-            trans[regimes[i], regimes[i + 1]] += 1
-        row_sums = trans.sum(axis=1, keepdims=True)
-        row_sums[row_sums == 0] = 1
-        trans_probs = trans / row_sums * 100
-
-        # Show only the row for the current regime — that's what an allocator
-        # cares about right now.
-        row = trans_probs[current_regime]
-        target_ids = sorted(range(n_regimes), key=lambda r: rank_map.get(r, 99))
-
-        rows_html = ""
-        for tid in target_ids:
-            p = row[tid]
-            tname = names.get(tid, f"Regime {tid}")
-            bar_w = min(p, 100)
-            highlight = "background: #FFF3E0;" if tid == current_regime else ""
-            rows_html += f"""
-            <tr style="{highlight}">
-              <td style="padding: 6px 12px; color: #34495E;">{tname}</td>
-              <td style="padding: 6px 12px; text-align: right; color: #1F4E79; font-weight: 500;">
-                {p:.1f}%
-              </td>
-              <td style="padding: 6px 12px; width: 40%;">
-                <div style="background: #ECF0F1; height: 6px; border-radius: 2px;">
-                  <div style="width: {bar_w}%; height: 6px; background: {colors.get(tid, ACCENT_SECONDARY)}; border-radius: 2px;"></div>
-                </div>
-              </td>
-            </tr>
-            """
-        st.markdown(
-            f"""
-            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
-              <thead>
-                <tr style="border-bottom: 1px solid #ECF0F1; color: #7F8C8D; font-size: 0.75rem;">
-                  <th style="padding: 6px 12px; text-align: left; text-transform: uppercase;">Next State</th>
-                  <th style="padding: 6px 12px; text-align: right; text-transform: uppercase;">Prob.</th>
-                  <th style="padding: 6px 12px; text-align: left; text-transform: uppercase;">&nbsp;</th>
-                </tr>
-              </thead>
-              <tbody>{rows_html}</tbody>
-            </table>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        persist = trans_probs[current_regime, current_regime]
-        exp_dur = 1 / (1 - persist / 100) if persist < 100 else np.inf
-        st.markdown(
-            f"""
-            <div style="color: #7F8C8D; font-size: 0.8rem; margin-top: 0.75rem;">
-              This regime historically lasts about
-              <strong style="color: #34495E;">{exp_dur:.0f} days</strong>
-              before shifting ({persist:.0f}% chance of staying tomorrow).
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
-        st.info("Not enough history yet to show how the environment transitions.")
-
-
-# ============================================================================
-# SECTION 3 — RISK PROFILE (per-regime same-day risk cards + drawdown chart)
-# ============================================================================
-
-st.markdown("## Risk Profile")
-
-def _spy_returns_from_market(market: dict) -> pd.DataFrame | None:
-    """Return a two-column (ds, return) DataFrame from SPY/GSPC market data if available."""
-    for key in ("GSPC", "SPY"):
-        if key in market:
-            sp = market[key].copy()
-            price_cols = [c for c in sp.columns if c != "ds"]
-            if not price_cols:
-                continue
-            sp["return"] = sp[price_cols[0]].pct_change()
-            return sp[["ds", "return"]].dropna()
-    return None
-
-
-spy_returns = _spy_returns_from_market(market) if market else None
-has_spy_returns = spy_returns is not None and len(spy_returns) > 100
-
-# ---- Per-regime risk cards ----
-# Two data sources supported. Preferred: SPY daily returns (gives us std and
-# the "days losing > 2%" tail metric an allocator recognizes). Fallback: the
-# realized-volatility column already stored on the regime-history frame,
-# which is always available.
-
-if history is not None:
-    st.markdown("**What each regime has actually felt like historically**")
-
-    regime_stats = []
-    if has_spy_returns:
-        merged = history.merge(spy_returns, on="ds", how="inner")
-        for rid in ordered_ids:
-            sub = merged[merged["regime"] == rid]
-            if len(sub) < 5:
-                continue
-            regime_stats.append({
-                "id": rid,
-                "name": names.get(rid, f"Regime {rid}"),
-                "n": len(sub),
-                "primary_label": "DAILY STD",
-                "primary_value": f"{sub['return'].std()*100:.2f}%",
-                "secondary_label": "DAYS LOSING > 2%",
-                "secondary_value": f"{(sub['return']<=-0.02).mean()*100:.1f}%",
-                "secondary_alert": (sub["return"] <= -0.02).mean() > 0.05,
-                "color": colors.get(rid, ACCENT_SECONDARY),
-            })
-        risk_caption = (
-            "What SPY has actually done on days in each regime. Today's "
-            "regime is highlighted so you can see what environment you're "
-            "positioning into."
-        )
-    elif "GSPC_rv_value_10d" in history.columns:
-        # Realized-vol is a decimal (e.g. 0.0076 = 0.76% daily). Report both
-        # daily and annualized so an allocator sees a scale they recognize.
-        vix_col = "VIX_value" if "VIX_value" in history.columns else None
-        for rid in ordered_ids:
-            sub = history[history["regime"] == rid]
-            if len(sub) < 5:
-                continue
-            daily_vol = sub["GSPC_rv_value_10d"].mean() * 100
-            ann_vol = daily_vol * (252 ** 0.5)
-            vix_str = f"{sub[vix_col].mean():.1f}" if vix_col else "—"
-            regime_stats.append({
-                "id": rid,
-                "name": names.get(rid, f"Regime {rid}"),
-                "n": len(sub),
-                "primary_label": "REALIZED VOL (ANNUALIZED)",
-                "primary_value": f"{ann_vol:.1f}%",
-                "secondary_label": "AVERAGE VIX LEVEL",
-                "secondary_value": vix_str,
-                "secondary_alert": vix_col is not None and sub[vix_col].mean() > 30,
-                "color": colors.get(rid, ACCENT_SECONDARY),
-            })
-        risk_caption = (
-            "Annualized realized volatility of the S&P 500 and average VIX "
-            "level in each regime. Today's regime is highlighted so you can "
-            "see what environment you're positioning into."
-        )
-    else:
-        regime_stats = []
-        risk_caption = ""
-
-    if regime_stats:
-        cols = st.columns(len(regime_stats))
-        for i, rs in enumerate(regime_stats):
-            highlight = (
-                "border: 2px solid #1F4E79; box-shadow: 0 0 0 2px rgba(31,78,121,0.15);"
-                if rs["id"] == current_regime
-                else "border: 1px solid #ECF0F1;"
-            )
-            with cols[i]:
-                st.markdown(
-                    f"""
-                    <div style="{highlight} padding: 0.85rem; border-radius: 3px; background: white;">
-                      <div style="height: 4px; background: {rs['color']}; margin: -0.85rem -0.85rem 0.75rem -0.85rem; border-radius: 3px 3px 0 0;"></div>
-                      <div style="color: #34495E; font-weight: 500; font-size: 0.9rem; margin-bottom: 0.5rem;">
-                        {rs['name']}
-                      </div>
-                      <div style="font-size: 0.7rem; color: #7F8C8D;">{rs['primary_label']}</div>
-                      <div style="font-size: 1.3rem; color: #1F4E79; font-weight: 500;">
-                        {rs['primary_value']}
-                      </div>
-                      <div style="font-size: 0.7rem; color: #7F8C8D; margin-top: 0.5rem;">{rs['secondary_label']}</div>
-                      <div style="font-size: 1.1rem; color: {ALERT_AMBER if rs['secondary_alert'] else NEUTRAL_DARK};">
-                        {rs['secondary_value']}
-                      </div>
-                      <div style="font-size: 0.7rem; color: #95A5A6; margin-top: 0.5rem;">n = {rs['n']:,} days</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-        st.caption(risk_caption)
-    else:
-        st.info("Risk profile isn't ready yet — check back after the next refresh.")
-
-    # ---- Rolling 21-day drawdown chart (only if we have SPY returns) ----
-    if has_spy_returns:
-        st.markdown("**Worst 21-day drawdown — strategy vs staying long SPY**")
-
-        def rolling_worst_dd(returns: pd.Series, window: int = 21) -> pd.Series:
-            cum = (1 + returns.fillna(0)).cumprod()
-            peak = cum.rolling(window).max()
-            return (cum / peak - 1) * 100
-
-        merged = history.merge(spy_returns, on="ds", how="inner")
-        strat = merged.copy()
-        strat["strat_ret"] = 0.0
-        for rid in range(n_regimes):
-            rnk = rank_map.get(rid, 0)
-            a = allocation_for_regime(rid, rnk, n_regimes, confidence=1.0)
-            mask = strat["regime"] == rid
-            strat.loc[mask, "strat_ret"] = strat.loc[mask, "return"] * (a["SPY"] + a["QQQ"])
-
-        strat["dd_strat"] = rolling_worst_dd(strat["strat_ret"], 21)
-        strat["dd_spy"] = rolling_worst_dd(strat["return"], 21)
-
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(
-            x=strat["ds"], y=strat["dd_spy"],
-            mode="lines", name="Buy-and-Hold SPY",
-            line=dict(color=NEUTRAL_MID, width=1.2),
-            hovertemplate="SPY: %{y:.2f}%<extra></extra>",
-        ))
-        fig.add_trace(go.Scatter(
-            x=strat["ds"], y=strat["dd_strat"],
-            mode="lines", name="Regime-Timed Allocation",
-            line=dict(color=ACCENT_PRIMARY, width=1.6),
-            hovertemplate="Strategy: %{y:.2f}%<extra></extra>",
-        ))
-        fig.update_layout(
-            height=280,
-            margin=dict(l=10, r=10, t=20, b=30),
-            yaxis=dict(title="21-Day Drawdown (%)", ticksuffix="%"),
-            xaxis=dict(title=""),
-            legend=dict(orientation="h", y=1.1, x=0.5, xanchor="center"),
-            plot_bgcolor="white",
-            hovermode="x unified",
-        )
-        st.plotly_chart(fig, use_container_width=True)
-        st.caption(
-            "How deep the worst 21-day drawdown has been at any point in "
-            "history — regime-timed positioning versus staying fully long "
-            "SPY. This is the number that most often decides whether a "
-            "client stays with you."
-        )
-else:
-    st.info("Historical context isn't loaded yet — risk profile will appear once it is.")
-
-
-# ============================================================================
-# SECTION 4 — EVIDENCE (backtest table + honesty box) — collapsed by default
-# ============================================================================
-
-with st.expander("How This Compares To What You Already Use", expanded=False):
-    st.markdown(
-        """
-        Twelve years of walk-forward results across the four approaches you
-        most likely benchmark against. Retrained yearly on prior data only,
-        no look-ahead, full out-of-sample.
-        """
-    )
-
-    bt = pd.DataFrame([
-        {"Approach": "Regime-Timed Allocation",       "CAGR": "8.81%",  "Sharpe": "0.74",
-         "Max Drawdown": "-32.51%", "Worst 21 Days": "-18.96%",
-         "Days Losing > 2%": "1.49%"},
-        {"Approach": "60 / 40 Static",                "CAGR": "9.28%",  "Sharpe": "0.87",
-         "Max Drawdown": "-27.24%", "Worst 21 Days": "-18.45%",
-         "Days Losing > 2%": "0.87%"},
-        {"Approach": "200-Day Moving Average",        "CAGR": "8.66%",  "Sharpe": "0.81",
-         "Max Drawdown": "-35.62%", "Worst 21 Days": "-19.21%",
-         "Days Losing > 2%": "0.87%"},
-        {"Approach": "Buy-and-Hold SPY",              "CAGR": "13.47%", "Sharpe": "0.82",
-         "Max Drawdown": "-33.72%", "Worst 21 Days": "-36.72%",
-         "Days Losing > 2%": "3.23%"},
-    ])
-    st.dataframe(bt, use_container_width=True, hide_index=True)
-
-    st.markdown(
-        """
-        **Where it helps you.** On the number your clients feel the most —
-        worst 21-day drawdown — regime-timed positioning comes in near -19%,
-        roughly half of buy-and-hold SPY's -37%, in line with 60/40 static
-        and a 200-day moving average rule. Days losing more than 2% drop
-        from 3.2% under buy-and-hold to 1.5% here.
-
-        **What it costs you.** Roughly five percentage points of annual
-        return versus staying fully long equities. This is a risk-management
-        overlay, not an alpha engine. If your mandate is maximum long-horizon
-        return with no drawdown constraint, this isn't the right tool.
-
-        **Test conditions.** Retrained each year on prior-only data, applied
-        forward with no future information. The twelve-year window covers
-        the 2015-16 selloff, 2018 Q4, the 2020 COVID crash, and the 2022
-        rates shock. Transaction and slippage assumptions are conservative
-        by standard practice.
-        """
-    )
-
-with st.expander("What Goes Into The Regime Read", expanded=False):
-    st.markdown(
-        """
-        **Inputs.** Twenty-two macro series read each trading day — equity
-        indices, US Treasury yields across the curve, credit spreads,
-        currencies, commodities, the volatility complex, and broad
-        financial-conditions gauges. The same series most macro desks watch.
-
-        **How the regime is identified.** An unsupervised statistical model
-        finds groups of days that behave similarly across all 22 inputs at
-        once. That means the regime read doesn't collapse to any single
-        rule of thumb — "VIX above 25", "curve inverted", "below the 200-day"
-        — it captures state changes that any one signal alone would miss.
-        Clusters are named by their actual risk profile, not by which one
-        the algorithm happened to number first, so the labels keep meaning
-        the same thing after every refresh.
-
-        **How the ten-day forecast is built.** Each of the 22 inputs is
-        projected forward using an ensemble of three well-established
-        forecasting architectures, combined with weights tuned per feature.
-        The projected inputs are then run back through the regime model to
-        get the probability of each regime on each of the next ten trading
-        days. This is the standard institutional forecasting stack.
-
-        **When the model refreshes.** Two triggers. The primary one is
-        performance-based — if forecast accuracy degrades beyond
-        published-benchmark thresholds for three consecutive validations,
-        the model retrains itself automatically. The secondary trigger is
-        an annual refresh matching Federal Reserve
-        [SR 11-7](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf)
-        material-model guidance. In plain terms: the model retrains when
-        something is actually wrong, not on a rigid calendar.
-
-        **Reading the confidence number.** The percentage next to each
-        regime is the model's own probability of being in that state.
-        Below 60%, the illustrative positioning above automatically softens
-        toward a neutral 60/40 to reflect the uncertainty. Above 80%,
-        expect more decisive tilts. Treat that band as a built-in check on
-        how strongly to lean into the read.
-        """
-    )
-
-
-# ============================================================================
-# SECTION 5 — SYSTEM HEALTH FOOTER
-# ============================================================================
-
-# Compute system-health stats
-last_fc_str = forecast_time.strftime("%Y-%m-%d %H:%M UTC") if forecast_time is not None else "—"
-
-# Get most recent model version dates
-model_dir = BASE_DIR / "outputs" / "forecasting" / "models"
-newest_train = None
-if model_dir.exists():
-    version_files = list(model_dir.glob("*_versions.json"))
-    ages = []
-    for vf in version_files:
-        try:
-            meta = json.loads(vf.read_text())
-            active = meta.get("active_version")
-            for v in meta.get("versions", []):
-                if v.get("version") == active:
-                    ts = v.get("created_at") or v.get("timestamp")
-                    if ts:
-                        ages.append(datetime.fromisoformat(ts))
-                    break
-        except Exception:
-            continue
-    if ages:
-        newest_train = max(ages)
-
-train_str = (
-    newest_train.strftime("%Y-%m-%d")
-    if newest_train is not None
-    else "—"
-)
-train_age = (datetime.now() - newest_train).days if newest_train is not None else None
-train_status = ""
-if train_age is not None:
-    if train_age > 365:
-        train_status = f"<span style='color:{ALERT_RED};'>({train_age} days — beyond annual)</span>"
-    elif train_age > 300:
-        train_status = f"<span style='color:{ALERT_AMBER};'>({train_age} days — approaching annual)</span>"
-    else:
-        train_status = f"<span style='color:{POSITIVE};'>({train_age} days)</span>"
+        title=dict(text="Likely range for the next 10 trading days", font=dict(size=14, color=INK)),
+        height=330, margin=dict(l=10, r=10, t=44, b=30), plot_bgcolor="white", paper_bgcolor="white",
+        xaxis=dict(range=[-span, span], ticksuffix="%", gridcolor=GRID, zeroline=True, zerolinecolor="#9c9c9c",
+                   zerolinewidth=1, tickfont=dict(color=INK_SOFT)),
+        yaxis=dict(tickfont=dict(color=INK, size=13)), showlegend=False)
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
 st.markdown(
-    f"""
-    <div class="footer-strip">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-        <div>
-          <span style="color: #7F8C8D; text-transform: uppercase; font-size: 0.7rem;">Forecast Generated</span>
-          <span style="color: #34495E; margin-left: 0.5rem;">{last_fc_str}</span>
-        </div>
-        <div>
-          <span style="color: #7F8C8D; text-transform: uppercase; font-size: 0.7rem;">Model Last Updated</span>
-          <span style="color: #34495E; margin-left: 0.5rem;">{train_str}</span>
-          <span style="margin-left: 0.5rem; font-size: 0.85rem;">{train_status}</span>
-        </div>
-        <div>
-          <span style="color: #7F8C8D; text-transform: uppercase; font-size: 0.7rem;">Update Cadence</span>
-          <span style="color: #34495E; margin-left: 0.5rem;">Daily before market open</span>
-        </div>
-      </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+    '<div class="callout"><b>High risk means bigger moves in both directions.</b> It does not mean prices '
+    'will fall, so it is not a reason to sell. It is a reason to be careful with new money, and to avoid '
+    'decisions made in a hurry.</div>', unsafe_allow_html=True)
 
-# Global disclaimer — required framing for allocator-facing content
-st.markdown(
-    """
-    <div class="disclaimer" style="margin-top: 1rem;">
-    For institutional and illustrative use. Everything on this page describes
-    a statistically-detected market environment and the positioning used in
-    the walk-forward test of the underlying strategy. It's not personalized
-    investment advice, not a solicitation, and past performance is not a
-    guarantee of future results. Adapt to your mandate, risk budget, and
-    client suitability requirements before acting on any of it.
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+# ----------------------------------------------------------------------------
+# What it could mean for your money
+# ----------------------------------------------------------------------------
+st.markdown("## What it could mean for your money")
+price_assets = [a for a in today.index if is_price(a)]
+m1, m2 = st.columns([1, 1])
+pick = m1.selectbox("Market", price_assets, format_func=lambda a: C.ASSETS[a]["name"])
+amount = m2.number_input("Amount you hold or plan to put in", min_value=100, value=10000, step=500)
+r = today.loc[pick]
+deep = ev.loc[(pick, r["level"]), "deep"] if (pick, r["level"]) in ev.index else np.nan
+t1, t2, t3 = st.columns(3)
+t1.markdown(tile("In a typical two weeks", f"{amount * float(r['range_lo']):+,.0f} to {amount * float(r['range_hi']):+,.0f}",
+                 "The move stays inside this 8 times out of 10"), unsafe_allow_html=True)
+if not pd.isna(deep):
+    t2.markdown(tile("In a bad two weeks", f"{amount * deep:+,.0f} or worse",
+                     f"Happened 1 time in 10 when risk was {r['level']}, at the lowest point"),
+                unsafe_allow_html=True)
+t3.markdown(tile("Risk level today", r["level"], f"Moves {r['ratio']:.1f} times their usual size"),
+            unsafe_allow_html=True)
+st.markdown('<p class="note">Figures are in the same currency as the amount you enter. They describe how this '
+            'market has behaved, not what it will do.</p>', unsafe_allow_html=True)
 
-# Sidebar refresh (kept minimal — allocators shouldn't see internal metadata)
-with st.sidebar:
-    if st.button("Refresh Data", help="Pull the latest forecast"):
-        st.cache_data.clear()
-        st.rerun()
+# ----------------------------------------------------------------------------
+# What each level has meant
+# ----------------------------------------------------------------------------
+st.markdown("## What each risk level has meant")
+since = str(evidence["since"].iloc[0])
+st.markdown(f'<p class="note">What followed each level since {since[:4]}, judged only on what was known on each '
+            'day. Each figure is the fall that was exceeded in 1 two-week period out of 10, measured at the '
+            'lowest point. For the 10-year yield it is the size of move in either direction.</p>',
+            unsafe_allow_html=True)
+rows = ""
+for a in today.index:
+    cells = ""
+    for lv in scoring.LEVELS:
+        x = ev.loc[(a, lv), "deep"] if (a, lv) in ev.index else np.nan
+        cells += "<td class='num'>" + ("n/a" if pd.isna(x) else f"{x * 100:.1f}%" if is_price(a)
+                                       else f"±{abs(x):.2f} pts") + "</td>"
+    up = ev.loc[(a, "High"), "higher"] if (a, "High") in ev.index else np.nan
+    rows += (f"<tr><td>{C.ASSETS[a]['name']}</td>{cells}"
+             f"<td class='num'>{'n/a' if pd.isna(up) else f'{up * 100:.0f}%'}</td></tr>")
+st.markdown("<table class='risk'><tr><th>Market</th><th>After Low</th><th>After Normal</th><th>After High</th>"
+            f"<th>Ended higher after High</th></tr>{rows}</table>", unsafe_allow_html=True)
+st.markdown('<p class="note">The last column is why High is not a signal to sell: after a High reading, most '
+            'markets still ended the two weeks higher more often than lower.</p>', unsafe_allow_html=True)
+
+# ----------------------------------------------------------------------------
+# Has it been right?
+# ----------------------------------------------------------------------------
+st.markdown("## Has it been right?")
+h1, h2 = st.columns([1, 1])
+which = h1.selectbox("Market ", list(today.index), format_func=lambda a: C.ASSETS[a]["name"], key="hist")
+window = h2.radio("Period", ["Last 12 months", "Everything"], horizontal=True)
+hist = pd.concat([back_pub, live_pub], ignore_index=True) if len(live_pub) else back_pub
+hist = hist[(hist["asset"] == which)].dropna(subset=["range_lo", "range_hi"]).sort_values("asof_date")
+hist = hist.drop_duplicates("asof_date", keep="last")
+if window == "Last 12 months":
+    hist = hist.tail(250)
+k = 100 if is_price(which) else 1
+unit = "%" if is_price(which) else " pts"
+x = pd.to_datetime(hist["asof_date"])
+miss = hist[hist["inside"] == 0]
+fig = go.Figure()
+fig.add_trace(go.Scatter(x=x, y=hist["range_hi"] * k, mode="lines", line=dict(width=0), hoverinfo="skip",
+                         showlegend=False))
+fig.add_trace(go.Scatter(x=x, y=hist["range_lo"] * k, mode="lines", line=dict(width=0), fill="tonexty",
+                         fillcolor=BLUE_WASH, name="Range given beforehand", hoverinfo="skip"))
+fig.add_trace(go.Scatter(x=x, y=hist["realised_move"] * k, mode="lines", line=dict(width=2, color=BLUE),
+                         name="What happened",
+                         customdata=np.column_stack([hist["range_lo"] * k, hist["range_hi"] * k]),
+                         hovertemplate="%{x|%d %b %Y}<br>Moved %{y:+.1f}" + unit +
+                                       "<br>Range was %{customdata[0]:+.1f} to %{customdata[1]:+.1f}" + unit +
+                                       "<extra></extra>"))
+fig.add_trace(go.Scatter(x=pd.to_datetime(miss["asof_date"]), y=miss["realised_move"] * k, mode="markers",
+                         marker=dict(size=8, color=ORANGE, line=dict(width=2, color="white")),
+                         name="Outside the range", hoverinfo="skip"))
+share = hist["inside"].mean() * 100
+fig.update_layout(
+    title=dict(text=f"{C.ASSETS[which]['name']}: the range held {share:.0f}% of the time "
+                    f"({len(hist):,} days, target 80%)", font=dict(size=14, color=INK)),
+    height=380, margin=dict(l=10, r=10, t=48, b=30), plot_bgcolor="white", paper_bgcolor="white",
+    xaxis=dict(gridcolor=GRID, tickfont=dict(color=INK_SOFT),
+               title=dict(text="Day the range was given. The line is the move over the 10 trading days after it.",
+                          font=dict(size=12, color=INK_SOFT))),
+    yaxis=dict(gridcolor=GRID, ticksuffix=unit, zeroline=True, zerolinecolor="#9c9c9c", zerolinewidth=1,
+               tickfont=dict(color=INK_SOFT)),
+    legend=dict(orientation="h", y=-0.22, x=0, font=dict(color=INK), traceorder="normal"),
+    hovermode="closest")
+st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+note = ("These days come from the live record and from a test on past data."
+        if len(live_pub) else "These days come from a test on past data, worked out after the fact.")
+st.markdown(f'<p class="note">{note} Ranges saved live, before the outcome was known, started on '
+            f'{state["started"]}; {live_pub["asof_date"].nunique() if len(live_pub) else 0} of those days '
+            'have been checked so far. A range can only be checked once its 10 trading days are over.</p>',
+            unsafe_allow_html=True)
+with st.expander("Show these days as a table"):
+    show = hist[["asof_date", "range_lo", "range_hi", "realised_move", "inside"]].copy()
+    show[["range_lo", "range_hi", "realised_move"]] = (show[["range_lo", "range_hi", "realised_move"]] * k).round(2)
+    show["inside"] = show["inside"].map({1.0: "Yes", 0.0: "No"})
+    show.columns = ["Day", f"Range low ({unit.strip()})", f"Range high ({unit.strip()})",
+                    f"What happened ({unit.strip()})", "Inside the range"]
+    st.dataframe(show.iloc[::-1], hide_index=True, use_container_width=True)
+
+# ----------------------------------------------------------------------------
+# How the methods compare
+# ----------------------------------------------------------------------------
+st.markdown("## How it is kept honest")
+st.markdown('<p class="lede">Seven methods make the same forecast every day and are scored against each other. '
+            f'The one with the best record supplies the figures above: <b>{METHOD[pub].lower()}</b>, since '
+            f'{state["published"]["since"]}. It is replaced only when another method has clearly beaten it on '
+            'forecasts saved in advance.</p>', unsafe_allow_html=True)
+table = scoring.summarise(live if use_live else data["backtest"])
+rows = ""
+for _, t in table.iterrows():
+    mark = " (in use)" if t["entrant"] == pub else ""
+    rows += (f"<tr><td>{METHOD[t['entrant']]}{mark}</td><td class='num'>{t['vs_naive']:.2f}</td>"
+             f"<td class='num'>{t['inside_pct']:.0f}%</td><td class='num'>{int(t['days']):,}</td></tr>")
+st.markdown("<table class='risk'><tr><th>Method</th><th>Error against the first baseline</th>"
+            f"<th>Ranges that held</th><th>Days checked</th></tr>{rows}</table>", unsafe_allow_html=True)
+st.markdown(f'<p class="note">From the {record_name}. Error below 1.00 means better than assuming the next 10 '
+            'days will look like the last 10.</p>', unsafe_allow_html=True)
+
+st.markdown('<div class="small">This page is general information about how markets have behaved. It is not '
+            'investment advice and does not take your circumstances into account. Ranges miss about 2 times '
+            'in 10 by design. Prices are from Yahoo Finance; gold, silver, oil and copper are futures prices '
+            'in US dollars.</div>', unsafe_allow_html=True)
