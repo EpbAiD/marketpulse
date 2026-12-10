@@ -246,7 +246,8 @@ if all(a in today.index and not pd.isna(today.loc[a, "range_lo"]) for a in split
     k3.markdown(tile("A bad two weeks", f"about -{loss:.1f}%".replace(".0%", "%"),
                      "Of your money. Expect worse than this about 1 time in 10"), unsafe_allow_html=True)
     st.markdown('<p class="note">The share to keep invested goes down when risk rises and back up when it '
-                'calms. Look again every two weeks.</p>', unsafe_allow_html=True)
+                'calms. Look again every two weeks. These figures are for US shares and gold, priced in US dollars. '
+                'They do not apply to the shares of other countries.</p>', unsafe_allow_html=True)
 else:
     st.info("Today's figures for this choice are not available yet.")
 
