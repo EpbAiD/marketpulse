@@ -174,7 +174,7 @@ def test_level_evidence_reports_deeper_falls_after_high():
     rng = np.random.default_rng(4)
     n = 3000
     high = rng.random(n) < 0.3
-    vol = np.where(high, 0.02, 0.008)
+    vol = np.where(high, 0.02, 0.006)      # 2.0x and 0.6x usual: well clear of the level boundaries
     move = rng.normal(0, vol * np.sqrt(H))
     hist = pd.DataFrame({"asset": "GSPC", "log_vol": np.log(vol), "usual_vol": 0.01,
                          "realised_move": move, "realised_low": np.minimum(move, 0) - 0.001})
