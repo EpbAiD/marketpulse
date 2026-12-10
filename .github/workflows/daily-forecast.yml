@@ -302,3 +302,13 @@ jobs:
           echo "🔗 Results: https://github.com/${{ github.repository }}/blob/main/DAILY_PREDICTIONS.md"
           echo "📊 Dashboard: https://marketpulsedashboard.streamlit.app"
           echo "=============================================="
+
+      # The Kaggle step is continue-on-error so a failed retrain never blocks
+      # the daily forecast. Without this step the run stays green and the
+      # failure goes unseen: retraining was dead for five months in 2026 behind
+      # green runs. It is last so the forecast is already committed and pushed.
+      - name: Fail the run if retraining failed
+        if: always() && steps.kaggle_training.outcome == 'failure'
+        run: |
+          echo "::error title=Retraining failed::The Kaggle retrain did not finish in this run. The forecast above was produced with the previous models."
+          exit 1
