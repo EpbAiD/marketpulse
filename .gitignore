@@ -74,6 +74,9 @@ lightning_logs/
 # re-send daily, because the workflow could never commit them.
 !outputs/alerts/gold_alert_state.json
 !outputs/alerts/pm_basket_state.json
+# Range scorecard: the forecast record, its scores and the model state.
+# If these are ignored the daily job cannot commit them and the record is lost.
+!outputs/scorecard/*.json
 
 # Log files
 *.log
@@ -120,3 +123,5 @@ INTERVIEW_PREP.md
 !outputs/clustering/*.parquet
 !outputs/inference/*.parquet
 !outputs/forecasting/inference/*.parquet
+!outputs/scorecard/*.parquet
+!outputs/scorecard/*.csv

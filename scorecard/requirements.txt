@@ -1,0 +1,9 @@
+# For the range scorecard job. Versions match requirements_github_actions.txt.
+# torch==2.6.0 is installed first, from the CPU-only index, by the workflow.
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==17.0.0
+scipy==1.11.4
+neuralforecast==1.7.4
+yfinance==0.2.66
+pytest==8.3.4
