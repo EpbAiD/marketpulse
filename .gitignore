@@ -70,6 +70,10 @@ lightning_logs/
 !kaggle/kernel-metadata.json
 !outputs/models/regime_label_map.json
 !outputs/models/hmm_fit_metadata.json
+# Alert memory (what was sent and when). Ignoring these made every alert
+# re-send daily, because the workflow could never commit them.
+!outputs/alerts/gold_alert_state.json
+!outputs/alerts/pm_basket_state.json
 
 # Log files
 *.log

@@ -55,6 +55,9 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add outputs/alerts/pm_basket_state.json
             git commit -m "pm basket alert: update state [skip ci]"
+            # main moves during the day (forecast and retrain commits); a
+            # plain push is rejected when it has, and the memory is lost.
+            git pull --rebase --autostash origin main
             git push
           else
             echo "No state changes."

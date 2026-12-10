@@ -1,0 +1,10 @@
+{
+  "2026": {
+    "seasonal_buy_fired": false,
+    "seasonal_deadline_fired": false,
+    "last_opportunistic_date": "2026-12-09",
+    "last_major_date": "2026-12-04",
+    "last_predicted_date": null,
+    "last_local_bottom_date": null
+  }
+}
