@@ -24,13 +24,14 @@ def last_final_session(now_utc: datetime | None = None):
     return (now - timedelta(hours=21, minutes=15)).date()
 
 
-def _download(ticker: str) -> pd.Series:
+def _download(ticker: str, adjusted: bool = False) -> pd.Series:
+    """Daily closes. `adjusted` adds dividends back in, for measuring what a fund returned."""
     import yfinance as yf
 
     error = None
     for attempt in range(3):
         try:
-            raw = yf.download(ticker, start=C.HISTORY_START, progress=False, auto_adjust=False)
+            raw = yf.download(ticker, start=C.HISTORY_START, progress=False, auto_adjust=adjusted)
             close = raw["Close"]
             if isinstance(close, pd.DataFrame):
                 close = close.iloc[:, 0]

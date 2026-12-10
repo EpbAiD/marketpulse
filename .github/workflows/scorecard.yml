@@ -45,17 +45,24 @@ jobs:
       - name: Check the scoring arithmetic
         run: python -m pytest tests/test_scorecard.py -q
 
-      - name: Score finished forecasts, review models, save today's forecasts
-        env:
-          DRY_RUN: ${{ inputs.dry_run }}
+      # A rehearsal writes to a scratch folder and commits nothing, so the
+      # time limit on saving a forecast does not need to hold there.
+      - name: Rehearsal settings
+        if: inputs.dry_run == true
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
-            # A rehearsal: nothing here reaches the record, so the time limit
-            # on saving a forecast does not need to hold.
-            export SCORECARD_DIR="$RUNNER_TEMP/scorecard" SCORECARD_ALLOW_LATE=true
-          fi
+          echo "SCORECARD_DIR=$RUNNER_TEMP/scorecard" >> "$GITHUB_ENV"
+          echo "SCORECARD_ALLOW_LATE=true" >> "$GITHUB_ENV"
+
+      - name: Score finished forecasts, review models, save today's forecasts
+        run: |
           python -m scorecard.run_daily
           cat "${SCORECARD_DIR:-outputs/scorecard}/SCORECARD.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # The loss-limit history is a description of the forecasts, not part of
+      # the record. If it fails, the day's forecasts are still committed.
+      - name: Update the loss-limit history
+        continue-on-error: true
+        run: python -m scorecard.planner
 
       - name: Commit the record
         if: inputs.dry_run != true

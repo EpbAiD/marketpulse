@@ -182,3 +182,44 @@ def test_level_evidence_reports_deeper_falls_after_high():
     assert set(e.index) == {"Low", "High"}
     assert e.loc["High", "deep"] < e.loc["Low", "deep"] < 0
     assert e["days"].sum() == n
+
+
+def _plan_inputs(n=400, seed=5):
+    from scorecard import planner
+
+    rng = np.random.default_rng(seed)
+    days = pd.bdate_range("2020-01-01", periods=n)
+    bad = pd.DataFrame({"GSPC": -rng.uniform(0.02, 0.08, n), "GOLD": -rng.uniform(0.02, 0.06, n)}, index=days)
+    returns = pd.DataFrame({"GSPC": rng.normal(0.0004, 0.01, n), "GOLD": rng.normal(0.0002, 0.008, n)}, index=days)
+    cash = pd.Series(0.0001, index=days)
+    return planner, bad, returns, cash
+
+
+def test_share_to_hold_stays_between_nothing_and_everything():
+    from scorecard import planner
+
+    assert planner.share_to_hold(0.03, {"GSPC": 1.0}, {"GSPC": -0.06}) == pytest.approx(0.5)
+    assert planner.share_to_hold(0.05, {"GSPC": 1.0}, {"GSPC": -0.03}) == 1.0
+    assert planner.share_to_hold(0.03, {"GSPC": 0.75, "GOLD": 0.25}, {"GSPC": -0.04, "GOLD": -0.08}) == pytest.approx(0.6)
+    assert planner.share_to_hold(0.03, {"GSPC": 1.0}, {"GSPC": float("nan")}) == 0.0
+
+
+def test_plan_never_uses_later_information():
+    planner, bad, returns, cash = _plan_inputs()
+    base, _ = planner.simulate(bad, returns, cash, {"GSPC": 1.0}, limit=0.03)
+    changed = bad.copy()
+    changed.iloc[200:] = -0.5                      # the outlook from day 200 on becomes far worse
+    again, _ = planner.simulate(changed, returns, cash, {"GSPC": 1.0}, limit=0.03)
+    assert np.allclose(base.iloc[:200], again.iloc[:200])
+    assert not np.allclose(base.iloc[200:], again.iloc[200:])
+
+
+def test_plan_in_cash_earns_cash_and_full_plan_earns_the_market():
+    planner, bad, returns, cash = _plan_inputs()
+    in_cash, held = planner.simulate(bad, returns, cash, {"GSPC": 1.0}, fixed=0.0)
+    assert held == 0.0 and np.allclose(in_cash, cash.iloc[1:])
+    full, held = planner.simulate(bad, returns, cash, {"GSPC": 1.0})
+    assert held == pytest.approx(1.0)
+    assert np.allclose(full.iloc[1:], returns["GSPC"].iloc[2:])     # after the one-off cost of buying in
+    limited, held = planner.simulate(bad, returns, cash, {"GSPC": 1.0}, limit=0.03)
+    assert 0 < held < 1
