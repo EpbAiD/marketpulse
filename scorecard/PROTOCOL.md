@@ -1,6 +1,6 @@
 # Scoring protocol, version 1
 
-These are the rules the range scorecard is run by. They were fixed on 2026-12-10, before the first live forecast. A change to any of them needs a new version number and an entry in the decision log; past results are never rescored under new rules.
+These are the rules the daily market risk report is run by. They were fixed on 2026-12-10, before the first live forecast. A change to any of them needs a new version number and an entry in the decision log; past results are never rescored under new rules.
 
 ## What is forecast
 
@@ -30,6 +30,16 @@ Every method sees only data up to the close on the day of the forecast.
 ## Ranges
 
 A method's range is its forecast of move size, scaled by how its own past forecasts turned out: the 10% and 90% points of (actual 10-day move ÷ forecast) over its last 1,000 scored forecasts for that market, with at least 250 required. Only forecasts whose 10 days had already ended are used.
+
+## Risk level
+
+Each market gets a level each day. It is the published method's expected move size divided by the usual size for that market, where usual is the median typical daily move over the last five years (at least three years of history required).
+
+- **Low:** below 0.8 times usual.
+- **Normal:** between 0.8 and 1.25 times usual.
+- **High:** above 1.25 times usual.
+
+The level describes how large moves are likely to be. It is not a forecast of direction and not a signal to buy or sell. The report shows what followed each level in the past, worked out using only what was known on each day.
 
 ## The record
 
@@ -67,4 +77,5 @@ Every start, promotion, retirement and switch is written to `outputs/scorecard/d
 - With several methods checked repeatedly, about one false switch in ten is to be expected over time. A false switch between two near-equal methods costs little.
 - A range that reaches further on one side than the other reflects how the past 1,000 forecasts for that market turned out, which includes any trend over those years. It is not a prediction that the trend continues.
 - The first ranges are calibrated on the backtest, where the neural models are older versions than a freshly trained one would be.
+- The risk level separates calm from rough periods more clearly for some markets than others. The report shows the figures for each market so the difference is visible.
 - Nothing here is investment advice. The ranges describe how large moves have tended to be, and they will be wrong about 2 times in 10 by design.

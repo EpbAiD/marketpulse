@@ -47,27 +47,35 @@ def _record_table(scored: pd.DataFrame) -> list[str]:
     return _table(["Method", "Days scored", "Typical miss", "Error vs naive", "Inside the 80% range"], rows)
 
 
+def _evidence_cell(asset: str, x: float) -> str:
+    if pd.isna(x):
+        return "n/a"
+    if C.ASSETS[asset]["kind"] == "return":
+        return f"{x * 100:.1f}%"
+    return f"±{abs(x):.2f} pts"
+
+
 def build(state: dict, asof: str, shown: str | None, today_rows: pd.DataFrame, naive_today: dict,
           live_scored: pd.DataFrame,
           backtest: pd.DataFrame, decisions: pd.DataFrame, recorded_days: int, missed: list[str],
-          stale: dict) -> str:
+          stale: dict, evidence: pd.DataFrame, evidence_since: str) -> str:
     pub = state["published"]["entrant"]
     L = [
-        "# Range scorecard",
+        "# Market risk report",
         "",
         f"Updated after the US close of {asof}. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).",
         "",
-        "Each trading day this page states how far eight markets are expected to move over the next "
-        "10 trading days. Every forecast is saved before the outcome is known and checked afterwards. "
-        "The results, good or bad, are below.",
+        "For anyone who wants to avoid large losses. This page says how risky eight markets look over the "
+        "next 10 trading days and shows how often it has been right. It does not say whether prices will "
+        "rise or fall, and nothing here is advice to buy or sell.",
         "",
-        "## Expected moves over the next 10 trading days",
+        "## Risk right now",
         "",
     ]
     if shown is None:
         L += ["No forecast has been recorded yet.", ""]
     elif shown != asof:
-        L += [f"No forecast was saved for {asof}. The ranges below were made at the close of {shown} "
+        L += [f"No forecast was saved for {asof}. The figures below were made at the close of {shown} "
               "and count 10 trading days from then.", ""]
     rows = []
     mine = today_rows[(today_rows["entrant"] == pub) & (today_rows["role"] != "challenger")].set_index("asset")
@@ -75,17 +83,47 @@ def build(state: dict, asof: str, shown: str | None, today_rows: pd.DataFrame, n
         if asset not in mine.index:
             continue
         r = mine.loc[asset]
-        rows.append([meta["name"], f"{_move(asset, r['range_lo'])} to {_move(asset, r['range_hi'])}",
-                     _size(asset, np.exp(r["log_vol"])), _size(asset, np.exp(naive_today[asset]))])
+        ratio = np.exp(r["log_vol"]) / r["usual_vol"]
+        level = scoring.risk_level(ratio)
+        rows.append([meta["name"], f"**{level}**" if level == "High" else level,
+                     "n/a" if pd.isna(ratio) else f"{ratio:.1f}x usual",
+                     f"{_move(asset, r['range_lo'])} to {_move(asset, r['range_hi'])}"])
     if rows:
-        L += _table(["Market", "Range for the 10-day move (80%)", "Expected typical daily move",
-                     "Typical daily move, last 10 days"], rows)
-    L += ["", f"Method in use: **{LABEL[pub]}**, since {state['published']['since']}. "
-              "The range should contain the actual move 8 times in 10. It is not a view on direction: "
-              "a range that reaches further on one side reflects how the last few years went."]
+        L += _table(["Market", "Risk level", "Size of moves expected",
+                     "Likely range for the next 10 trading days"], rows)
+    L += ["",
+          f"- **Low, Normal, High** compares the size of moves expected with what has been usual for that "
+          f"market over the last five years. High is above {C.RISK_HIGH} times usual, Low is below "
+          f"{C.RISK_LOW} times.",
+          "- **High means larger moves in both directions.** It does not mean prices will fall, so it is "
+          "not a signal to sell.",
+          "- **The range** should contain the actual move 8 times in 10. A range that reaches further on one "
+          "side reflects how the last few years went, not a view on direction.",
+          "- When a market is High, falls of the size shown in the next table have been common. If a fall "
+          "like that would hurt you, be careful with new money there and avoid decisions made in a hurry."]
     late = [C.ASSETS[a]["name"] for a, n in stale.items() if n]
     if late and shown == asof:
         L += ["", "No new price today for: " + ", ".join(late) + ". The previous close was used."]
+
+    if len(evidence):
+        wide = evidence.set_index(["asset", "level"])
+        days = int(evidence.groupby("asset")["days"].sum().median())
+        L += ["", "## What each level has meant", "",
+              f"What followed each level since {evidence_since}, judged only on what was known each day "
+              f"(about {days:,} days per market). Each figure is the fall that was exceeded in 1 fortnight "
+              "out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the "
+              "move in either direction.", ""]
+        rows = []
+        for asset, meta in C.ASSETS.items():
+            def cell(level, col="deep"):
+                return wide.loc[(asset, level), col] if (asset, level) in wide.index else np.nan
+            higher = cell("High", "higher")
+            rows.append([meta["name"]] + [_evidence_cell(asset, cell(lv)) for lv in scoring.LEVELS]
+                        + ["n/a" if pd.isna(higher) else f"{higher * 100:.0f}%"])
+        L += _table(["Market", "After Low", "After Normal", "After High",
+                     "Ended higher after a High reading"], rows)
+        L += ["", "Where the Low and High figures are close, the level has not separated calm from rough "
+                  "periods well for that market."]
 
     L += ["", "## Report card", "", "### Live record", ""]
     scored_days = live_scored["asof_date"].nunique() if len(live_scored) else 0
@@ -103,6 +141,7 @@ def build(state: dict, asof: str, shown: str | None, today_rows: pd.DataFrame, n
               "so the first results appear about two weeks after the start date."]
 
     bt_days = sorted(backtest["asof_date"].unique())
+    L += ["", f"Method in use: **{LABEL[pub]}**, since {state['published']['since']}."]
     L += ["", "### Backtest", "",
           f"The same methods run over {pd.Timestamp(bt_days[0]).date()} to {pd.Timestamp(bt_days[-1]).date()}. "
           f"The neural models used here had seen no data after {C.BACKTEST_TRAINED_THROUGH}. "

@@ -17,9 +17,10 @@ from . import config as C
 from . import data, lifecycle, report, scoring
 
 RECORD_COLS = ["asof_date", "made_at_utc", "asset", "entrant", "role", "version", "log_vol", "vol",
-               "range_lo", "range_hi", "asof_close", "stale_days"]
+               "range_lo", "range_hi", "usual_vol", "asof_close", "stale_days"]
 SCORE_COLS = ["asof_date", "asset", "entrant", "role", "version", "log_vol", "range_lo", "range_hi",
-              "end_date", "realised_log_vol", "realised_move", "abs_log_err", "inside"]
+              "usual_vol", "end_date", "realised_log_vol", "realised_move", "realised_low", "abs_log_err",
+              "inside"]
 
 
 def read_forecasts(path) -> pd.DataFrame:
@@ -27,7 +28,7 @@ def read_forecasts(path) -> pd.DataFrame:
         return pd.DataFrame(columns=RECORD_COLS)
     text = {c: str for c in ("asof_date", "made_at_utc", "asset", "entrant", "role", "version")}
     return pd.read_csv(path, dtype=text, keep_default_na=False, na_values={
-        c: [""] for c in ("log_vol", "vol", "range_lo", "range_hi", "asof_close", "stale_days")})
+        c: [""] for c in ("log_vol", "vol", "range_lo", "range_hi", "usual_vol", "asof_close", "stale_days")})
 
 
 def on_time(asof: str, now: datetime) -> bool:
@@ -39,6 +40,27 @@ def on_time(asof: str, now: datetime) -> bool:
     """
     nxt = pd.Timestamp(asof) + pd.offsets.BDay(1)
     return now < datetime(nxt.year, nxt.month, nxt.day, 13, 30, tzinfo=timezone.utc)
+
+
+def level_history(entrant: str, inputs: pd.DataFrame, outs: pd.DataFrame, backtest: pd.DataFrame,
+                  live: pd.DataFrame) -> pd.DataFrame:
+    """Past forecasts of one method with the usual move size and what followed.
+
+    The baselines and the simple model need no training, so their history
+    is rebuilt from the start of the data. A neural method only has the
+    forecasts it made after it was trained.
+    """
+    usual = inputs.rename(columns={"unique_id": "asset"})[["asset", "ds", "usual_vol"]]
+    if entrant in C.BASELINES + ["simple"]:
+        positions = sorted(inputs.loc[inputs["usual_vol"].notna(), "ds"].unique())
+        fc = lifecycle.base_forecasts(inputs, positions)
+        fc = fc[fc["entrant"] == entrant]
+    else:
+        live = scoring.official(live)
+        fc = pd.concat([backtest.loc[backtest["entrant"] == entrant, ["asset", "ds", "log_vol"]],
+                        live.loc[live["entrant"] == entrant, ["asset", "ds", "log_vol"]]], ignore_index=True)
+    return fc[["asset", "ds", "log_vol"]].merge(usual, on=["asset", "ds"]).merge(
+        outs[["asset", "ds", "realised_move", "realised_low"]], on=["asset", "ds"])
 
 
 def with_positions(df: pd.DataFrame, cal: pd.DataFrame) -> pd.DataFrame:
@@ -80,13 +102,16 @@ def main(now_utc: datetime | None = None, market=None) -> None:
         keep = ["entrant", "asset", "ds", "role", "log_vol", "realised_move"]
         history = pd.concat([backtest[keep], live[keep]], ignore_index=True)
         rec = lifecycle.todays_forecasts(state, inputs, history)
-        close = inputs[inputs["ds"] == inputs["ds"].max()].set_index("unique_id")["close"]
+        latest = inputs[inputs["ds"] == inputs["ds"].max()].set_index("unique_id")
+        close = latest["close"]
+        rec["usual_vol"] = rec["asset"].map(latest["usual_vol"])
         rec["asof_date"] = asof
         rec["made_at_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         rec["vol"] = np.exp(rec["log_vol"])
         rec["asof_close"] = rec["asset"].map(close)
         rec["stale_days"] = rec["asset"].map(stale)
-        rec = rec[RECORD_COLS].round({"log_vol": 5, "vol": 6, "range_lo": 5, "range_hi": 5, "asof_close": 4})
+        rec = rec[RECORD_COLS].round({"log_vol": 5, "vol": 6, "range_lo": 5, "range_hi": 5, "usual_vol": 6,
+                                      "asof_close": 4})
         rec.to_csv(p["forecasts"], mode="a", header=not p["forecasts"].exists(), index=False)
         forecasts = read_forecasts(p["forecasts"])
         print(f"Saved {len(rec)} forecasts for {asof}.", flush=True)
@@ -102,8 +127,11 @@ def main(now_utc: datetime | None = None, market=None) -> None:
     naive_today = today_rows[today_rows["entrant"] == "naive"].set_index("asset")["log_vol"].to_dict()
     decisions = pd.read_csv(p["decisions"]) if p["decisions"].exists() else pd.DataFrame(
         columns=["date", "subject", "decision", "evidence"])
-    p["report"].write_text(report.build(state, asof, shown, today_rows, naive_today, live, backtest, decisions,
-                                        len(recorded), missed, stale))
+    past = level_history(state["published"]["entrant"], inputs, outs, backtest, live)
+    since = cal.set_index("ds")["date"].get(past["ds"].min()) if len(past) else None
+    p["report"].write_text(report.build(
+        state, asof, shown, today_rows, naive_today, live, backtest, decisions, len(recorded), missed, stale,
+        scoring.level_evidence(past), since.strftime("%Y-%m-%d") if since is not None else ""))
     print(f"Report written to {p['report']}.", flush=True)
 
 

@@ -51,6 +51,7 @@ def test_outcome_covers_exactly_the_next_ten_days():
     assert row["realised_log_vol"] == pytest.approx(np.log(np.sqrt((moves ** 2).mean())))
     assert row["realised_move"] == pytest.approx(p.iloc[pos + H] / p.iloc[pos] - 1)
     assert pd.Timestamp(row["end_date"]) == p.index[pos + H]
+    assert row["realised_low"] == pytest.approx(p.iloc[pos + 1: pos + 1 + H].min() / p.iloc[pos] - 1)
     # the last ten days have no outcome yet
     assert out["ds"].max() == inputs["ds"].max() - H
 
@@ -151,3 +152,33 @@ def test_only_finished_sessions_are_used():
     assert str(data.last_final_session(datetime(2026, 12, 10, 22, 40, tzinfo=utc))) == "2026-12-10"
     assert str(data.last_final_session(datetime(2026, 12, 10, 17, 0, tzinfo=utc))) == "2026-12-09"
     assert str(data.last_final_session(datetime(2026, 12, 11, 9, 0, tzinfo=utc))) == "2026-12-10"
+
+
+def test_usual_move_size_uses_only_the_past():
+    prices, vix = market(n=1400)
+    full = data.build_inputs(prices, vix)
+    early = data.build_inputs(prices.iloc[:1200], vix.iloc[:1200])
+    both = early.merge(full, on=["unique_id", "date"], suffixes=("_a", "_b")).dropna(subset=["usual_vol_a"])
+    assert len(both) > 0
+    assert np.allclose(both["usual_vol_a"], both["usual_vol_b"])
+
+
+def test_risk_levels():
+    assert scoring.risk_level(0.5) == "Low"
+    assert scoring.risk_level(1.0) == "Normal"
+    assert scoring.risk_level(C.RISK_HIGH + 0.01) == "High"
+    assert scoring.risk_level(float("nan")) == "n/a"
+
+
+def test_level_evidence_reports_deeper_falls_after_high():
+    rng = np.random.default_rng(4)
+    n = 3000
+    high = rng.random(n) < 0.3
+    vol = np.where(high, 0.02, 0.008)
+    move = rng.normal(0, vol * np.sqrt(H))
+    hist = pd.DataFrame({"asset": "GSPC", "log_vol": np.log(vol), "usual_vol": 0.01,
+                         "realised_move": move, "realised_low": np.minimum(move, 0) - 0.001})
+    e = scoring.level_evidence(hist).set_index("level")
+    assert set(e.index) == {"Low", "High"}
+    assert e.loc["High", "deep"] < e.loc["Low", "deep"] < 0
+    assert e["days"].sum() == n

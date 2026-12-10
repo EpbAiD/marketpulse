@@ -60,6 +60,13 @@ MIN_BLOCKS = 6                   # no decision before this much evidence
 MAX_BLOCKS = 12                  # a challenger that has not won by now is retired
 ALPHA = 0.025                    # one-sided significance needed to replace a model
 
+# Risk level: the expected move size against what is usual for that market.
+# "Usual" is the median typical daily move over the last five years.
+RISK_WINDOW = 1260
+RISK_MIN = 750
+RISK_LOW = 0.80                  # expected moves below 0.8x usual: Low
+RISK_HIGH = 1.25                 # expected moves above 1.25x usual: High
+
 # Warning levels shown in the report (they flag, they do not decide).
 COVERAGE_BAND = (0.72, 0.88)     # 80% range landing outside this band gets flagged
 HEALTH_WINDOW = 60               # forecast days in the "recent" columns

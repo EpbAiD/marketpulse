@@ -116,3 +116,36 @@ def block_test(incumbent: pd.DataFrame, candidate: pd.DataFrame) -> dict:
         t = blocks.mean() / (sd / np.sqrt(n)) if sd > 0 else 0.0
         out["p"] = float(stats.t.sf(t, n - 1))
     return out
+
+
+LEVELS = ["Low", "Normal", "High"]
+
+
+def risk_level(ratio: float) -> str:
+    """Low, Normal or High from expected move size divided by the usual size."""
+    if pd.isna(ratio):
+        return "n/a"
+    return "Low" if ratio < C.RISK_LOW else "High" if ratio > C.RISK_HIGH else "Normal"
+
+
+def level_evidence(history: pd.DataFrame) -> pd.DataFrame:
+    """What the 10 days after each risk level looked like, per market.
+
+    `history` needs asset, log_vol, usual_vol, realised_move, realised_low.
+    `deep` is the fall that was exceeded in 1 fortnight out of 10, measured at
+    the lowest close of the 10 days. For a yield, where a move either way
+    matters, it is the size of move exceeded 1 time in 10. `higher` is how
+    often the market ended the 10 days above where it started.
+    """
+    h = history.dropna(subset=["log_vol", "usual_vol", "realised_move", "realised_low"]).copy()
+    h["level"] = (np.exp(h["log_vol"]) / h["usual_vol"]).map(risk_level)
+    lines = []
+    for (asset, level), g in h.groupby(["asset", "level"]):
+        if C.ASSETS[asset]["kind"] == "return":
+            deep = g["realised_low"].quantile(0.10)
+        else:
+            deep = g["realised_move"].abs().quantile(0.90)
+        lines.append({"asset": asset, "level": level, "days": len(g), "deep": deep,
+                      "typical": g["realised_move"].abs().median(),
+                      "higher": (g["realised_move"] > 0).mean()})
+    return pd.DataFrame(lines, columns=["asset", "level", "days", "deep", "typical", "higher"])

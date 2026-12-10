@@ -110,6 +110,7 @@ def build_inputs(prices: pd.DataFrame, vix: pd.Series) -> pd.DataFrame:
             "rv66": lg(rms(r, 66)),
             "vix": np.log(vix),
         })
+        d["usual_vol"] = np.exp(d["y"]).rolling(C.RISK_WINDOW, min_periods=C.RISK_MIN).median()
         d["ds"] = np.arange(len(d))
         d["date"] = d.index
         d["unique_id"] = asset
@@ -128,15 +129,19 @@ def outcomes(inputs: pd.DataFrame) -> pd.DataFrame:
     for asset, f in inputs.groupby("unique_id"):
         f = f.sort_values("ds")
         base, later = f["close"], f["close"].shift(-H)
+        lowest = f["close"].rolling(H).min().shift(-H)      # lowest close of the 10 days
         if C.ASSETS[asset]["kind"] == "return":
             move = (later / base.where(base > 0) - 1).clip(lower=-1)
+            low = (lowest / base.where(base > 0) - 1).clip(lower=-1)
         else:
             move = later - base
+            low = lowest - base
         rows.append(pd.DataFrame({
             "asset": asset,
             "ds": f["ds"].values,
             "realised_log_vol": f["y"].shift(-H).values,
             "realised_move": move.values,
+            "realised_low": low.values,
             "end_date": f["date"].shift(-H).values,
         }))
     return pd.concat(rows, ignore_index=True).dropna(subset=["realised_log_vol", "realised_move"])
