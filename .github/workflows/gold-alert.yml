@@ -33,7 +33,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --quiet yfinance pandas pyyaml
+          # pyarrow: the 22-year price cache behind the dip-rarity block is a
+          # parquet file. Without it that block failed on every run.
+          pip install --quiet yfinance pandas pyyaml pyarrow
 
       - name: Run gold dip alert evaluator
         env:
