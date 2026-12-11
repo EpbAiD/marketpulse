@@ -1,0 +1,8 @@
+date,subject,decision,evidence
+2026-12-10,published,start with simple,"lowest error in the backtest (0.813 of naive's, 1230 days)"
+2026-12-10,nhits,champion 2021-12-31,first version; backtest error 0.947 of naive's
+2026-12-10,nbeatsx,champion 2021-12-31,first version; backtest error 1.015 of naive's
+2026-12-10,patchtst,champion 2021-12-31,first version; backtest error 0.858 of naive's
+2026-12-10,nhits,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31
+2026-12-10,nbeatsx,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31
+2026-12-10,patchtst,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31

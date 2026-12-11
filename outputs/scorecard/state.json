@@ -1,0 +1,44 @@
+{
+  "protocol_version": 1,
+  "published": {
+    "blocks_checked": 0,
+    "entrant": "simple",
+    "since": "2026-12-10"
+  },
+  "slots": {
+    "nbeatsx": {
+      "challenger": {
+        "blocks_checked": 0,
+        "born": "2026-12-10",
+        "version": "2026-12-10"
+      },
+      "champion": {
+        "since": "2026-12-10",
+        "version": "2021-12-31"
+      }
+    },
+    "nhits": {
+      "challenger": {
+        "blocks_checked": 0,
+        "born": "2026-12-10",
+        "version": "2026-12-10"
+      },
+      "champion": {
+        "since": "2026-12-10",
+        "version": "2021-12-31"
+      }
+    },
+    "patchtst": {
+      "challenger": {
+        "blocks_checked": 0,
+        "born": "2026-12-10",
+        "version": "2026-12-10"
+      },
+      "champion": {
+        "since": "2026-12-10",
+        "version": "2021-12-31"
+      }
+    }
+  },
+  "started": "2026-12-10"
+}

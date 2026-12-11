@@ -1,0 +1,105 @@
+# Market risk report
+
+Updated after the US close of 2026-12-10. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+
+For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
+
+## Risk right now
+
+| Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
+|---|---|---|---|
+| S&P 500 | **High** | 1.5x usual | -4.4% to +5.7% |
+| Nasdaq Composite | **High** | 1.3x usual | -6.4% to +8.1% |
+| Gold | **High** | 1.4x usual | -4.9% to +7.8% |
+| Silver | **High** | 1.5x usual | -11.1% to +15.6% |
+| Crude oil | Normal | 1.0x usual | -8.7% to +9.4% |
+| Copper | Normal | 1.2x usual | -6.0% to +8.1% |
+| US dollar index | Normal | 1.0x usual | -1.5% to +1.5% |
+| 10-year Treasury yield | Normal | 1.0x usual | -0.22 pts to +0.26 pts |
+
+- **Low, Normal, High** compares the size of moves expected with what has been usual for that market over the last five years. High is above 1.25 times usual, Low is below 0.8 times.
+- **High means larger moves in both directions.** It does not mean prices will fall, so it is not a signal to sell.
+- **The range** should contain the actual move 8 times in 10. A range that reaches further on one side reflects how the last few years went, not a view on direction.
+- When a market is High, falls of the size shown in the next table have been common. If a fall like that would hurt you, be careful with new money there and avoid decisions made in a hurry.
+
+## What each level has meant
+
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,751 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+
+| Market | After Low | After Normal | After High | Ended higher after a High reading |
+|---|---|---|---|---|
+| S&P 500 | -2.9% | -4.3% | -6.6% | 61% |
+| Nasdaq Composite | -3.5% | -5.5% | -7.8% | 61% |
+| Gold | -3.9% | -4.0% | -6.5% | 53% |
+| Silver | -7.1% | -7.7% | -11.6% | 55% |
+| Crude oil | -7.3% | -9.7% | -15.5% | 54% |
+| Copper | -5.7% | -6.4% | -8.9% | 57% |
+| US dollar index | -1.5% | -2.0% | -2.8% | 48% |
+| 10-year Treasury yield | ±0.22 pts | ±0.25 pts | ±0.35 pts | 53% |
+
+Where the Low and High figures are close, the level has not separated calm from rough periods well for that market.
+
+## Report card
+
+### Live record
+
+Started 2026-12-10. Forecast days recorded: 1. Scored so far: 0. Missed: 0.
+
+Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
+
+Method in use: **Simple linear model**, since 2026-12-10.
+
+### Backtest
+
+The same methods run over 2022-01-03 to 2026-11-25. The neural models used here had seen no data after 2021-12-31. This was computed after the fact, so it counts for less than the live record.
+
+| Method | Days scored | Typical miss | Error vs naive | Inside the 80% range |
+|---|---|---|---|---|
+| Naive (same as the last 10 days) | 1230 | 37% | 1.00 | 79% |
+| Average (same as the last five years) | 1230 | 41% | 1.09 | 85% |
+| Simple linear model | 1230 | 29% | 0.81 | 80% |
+| NHITS (neural) | 1230 | 35% | 0.95 | 80% |
+| NBEATSx (neural) | 1230 | 38% | 1.02 | 80% |
+| PatchTST (neural) | 1230 | 31% | 0.86 | 79% |
+| Blend (simple + neural) | 1230 | 29% | 0.82 | 80% |
+
+By market, for the method in use (Simple linear model):
+
+| Market | Error vs naive | Inside the 80% range |
+|---|---|---|
+| S&P 500 | 0.76 | 83% |
+| Nasdaq Composite | 0.88 | 82% |
+| Gold | 0.83 | 78% |
+| Silver | 0.82 | 77% |
+| Crude oil | 0.83 | 77% |
+| Copper | 0.82 | 79% |
+| US dollar index | 0.76 | 80% |
+| 10-year Treasury yield | 0.79 | 81% |
+
+## Models
+
+Each neural model has a version in use and a retrained version being tested beside it. The tested version takes over only if it is reliably more accurate over at least 60 forecast days. If it has not managed that after 120, it is dropped and a newer one starts.
+
+| Model | In use (trained through) | In testing (trained through) | Days compared | So far |
+|---|---|---|---|---|
+| NHITS (neural) | 2021-12-31 | 2026-12-10 | 0 | no scored days yet |
+| NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 0 | no scored days yet |
+| PatchTST (neural) | 2021-12-31 | 2026-12-10 | 0 | no scored days yet |
+
+## Warnings
+
+None.
+
+## Decision log
+
+Every change of model or method, with the evidence it rested on.
+
+| Date | Subject | Decision | Evidence |
+|---|---|---|---|
+| 2026-12-10 | patchtst | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
+| 2026-12-10 | nbeatsx | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
+| 2026-12-10 | nhits | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
+| 2026-12-10 | patchtst | champion 2021-12-31 | first version; backtest error 0.858 of naive's |
+| 2026-12-10 | nbeatsx | champion 2021-12-31 | first version; backtest error 1.015 of naive's |
+| 2026-12-10 | nhits | champion 2021-12-31 | first version; backtest error 0.947 of naive's |
+| 2026-12-10 | published | start with simple | lowest error in the backtest (0.813 of naive's, 1230 days) |
