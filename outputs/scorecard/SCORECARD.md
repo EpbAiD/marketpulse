@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-10. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-11. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,14 +8,14 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | **High** | 1.5x usual | -4.4% to +5.7% |
-| Nasdaq Composite | **High** | 1.3x usual | -6.4% to +8.1% |
-| Gold | **High** | 1.4x usual | -4.9% to +7.8% |
-| Silver | **High** | 1.5x usual | -11.1% to +15.6% |
-| Crude oil | Normal | 1.0x usual | -8.7% to +9.4% |
-| Copper | Normal | 1.2x usual | -6.0% to +8.1% |
-| US dollar index | Normal | 1.0x usual | -1.5% to +1.5% |
-| 10-year Treasury yield | Normal | 1.0x usual | -0.22 pts to +0.26 pts |
+| S&P 500 | **High** | 1.3x usual | -3.7% to +4.9% |
+| Nasdaq Composite | Normal | 1.2x usual | -5.6% to +7.2% |
+| Gold | **High** | 1.4x usual | -4.7% to +7.4% |
+| Silver | **High** | 1.4x usual | -10.5% to +14.8% |
+| Crude oil | Normal | 1.1x usual | -10.1% to +10.9% |
+| Copper | Normal | 1.2x usual | -5.8% to +7.8% |
+| US dollar index | Normal | 0.9x usual | -1.4% to +1.5% |
+| 10-year Treasury yield | Normal | 0.9x usual | -0.22 pts to +0.25 pts |
 
 - **Low, Normal, High** compares the size of moves expected with what has been usual for that market over the last five years. High is above 1.25 times usual, Low is below 0.8 times.
 - **High means larger moves in both directions.** It does not mean prices will fall, so it is not a signal to sell.
@@ -24,7 +24,7 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 ## What each level has meant
 
-What followed each level since 2008-01-09, judged only on what was known each day (about 4,751 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,752 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
 
 | Market | After Low | After Normal | After High | Ended higher after a High reading |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 1. Scored so far: 0. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 2. Scored so far: 0. Missed: 0.
 
 Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
 
