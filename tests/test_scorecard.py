@@ -223,3 +223,15 @@ def test_plan_in_cash_earns_cash_and_full_plan_earns_the_market():
     assert np.allclose(full.iloc[1:], returns["GSPC"].iloc[2:])     # after the one-off cost of buying in
     limited, held = planner.simulate(bad, returns, cash, {"GSPC": 1.0}, limit=0.03)
     assert 0 < held < 1
+
+
+
+def test_job_runs_only_when_a_session_has_closed_since_the_report():
+    from scorecard import due, report
+
+    assert report.covered_through(f"# Market risk report\n\n{report.UPDATED}2026-12-10. Rules") == "2026-12-10"
+    assert report.covered_through("no date here") is None
+    assert not due.is_due("2026-12-10", "2026-12-10")       # already reported
+    assert due.is_due("2026-12-11", "2026-12-10")           # a session has closed since
+    assert due.is_due(None, "2026-12-10")                   # prices unavailable: run, never skip
+    assert due.is_due("2026-12-11", None)                   # no report yet

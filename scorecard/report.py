@@ -18,6 +18,17 @@ LABEL = {
 }
 
 
+UPDATED = "Updated after the US close of "
+
+
+def covered_through(text: str) -> str | None:
+    """The session date a written report says it covers, or None if it cannot be read."""
+    import re
+
+    found = re.search(re.escape(UPDATED) + r"(\d{4}-\d{2}-\d{2})", text)
+    return found.group(1) if found else None
+
+
 def _move(asset: str, x: float) -> str:
     if pd.isna(x):
         return "n/a"
@@ -63,7 +74,7 @@ def build(state: dict, asof: str, shown: str | None, today_rows: pd.DataFrame, n
     L = [
         "# Market risk report",
         "",
-        f"Updated after the US close of {asof}. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).",
+        f"{UPDATED}{asof}. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).",
         "",
         "For anyone who wants to avoid large losses. This page says how risky eight markets look over the "
         "next 10 trading days and shows how often it has been right. It does not say whether prices will "

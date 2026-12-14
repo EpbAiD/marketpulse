@@ -94,7 +94,7 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - **The test on past data is labelled as such** and kept apart from the live record. The live record started on 2026-12-10. A forecast can only be checked after its 10 trading days, and it will take months before the live results mean much.
 - **Models are replaced on evidence, not on a calendar.** Each neural network has a version in use and a retrained version forecasting beside it. The retrained one takes over only if it is reliably more accurate over at least 60 forecast days. After 120 days without that it is dropped. The published method is chosen by the same test.
 - **Every decision is logged** with the numbers it rested on, in [decisions.csv](outputs/scorecard/decisions.csv).
-- **The arithmetic is tested before every run.** Seventeen unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
+- **The arithmetic is tested before every run.** Eighteen unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
 
 ---
 
@@ -103,7 +103,7 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - Ten-day forecasts made daily overlap, so a year of record holds only about 25 independent periods per market. Differences between methods take months to confirm.
 - It covers US markets and commodities priced in US dollars. The holding figures do not apply to the shares of other countries.
 - Prices come from Yahoo Finance. Futures use the front contract, so a contract roll can show up as a move.
-- GitHub often starts scheduled jobs hours late. A forecast that is not saved before the next session can open is counted as missed.
+- GitHub often starts scheduled jobs hours late, so the job is started every hour and does nothing unless a US session has closed since the last report. A forecast that is still not saved before the next session can open is counted as missed.
 - Ranges are wrong about 2 times in 10 by design.
 - Nothing here is investment advice.
 

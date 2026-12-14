@@ -56,9 +56,9 @@ It does not tell anyone when to buy or sell, and it does not make money. The evi
 
 ## What happens each day
 
-The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml), scheduled for 22:40 UTC on weekdays.
+The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's timer runs late by anything from minutes to most of a day, so the job is started every hour. Each start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
 
-1. **Test.** Seventeen unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
+1. **Test.** Eighteen unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
 2. **Load prices.** Daily closes from Yahoo Finance, put on the S&P 500's trading calendar. A bar is used only once its session has certainly ended.
 3. **Score.** Every saved forecast whose 10 trading days are now over is scored against the prices.
 4. **Review models.** If a block of 10 scored days has completed, the replacement rules are applied.
@@ -234,7 +234,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 
 ## Open items and known limits
 
-- **Late starts.** GitHub starts scheduled jobs late. The first two live runs started about 13 hours after their scheduled time and still met the deadline. A longer delay would cost a day of record. The miss would be counted, not hidden.
+- **Late starts.** GitHub starts scheduled jobs late. The first two live runs started about 13 hours after their scheduled time and met the deadline with under two hours to spare. The job is now started every hour and does nothing unless there is a new session to report. Whether that brings the report out soon after each close is being watched. A missed day would be counted, not hidden.
 - **The live record is days old.** Every accuracy figure above comes from the test on past data.
 - **US markets only.** All models were trained and tested on US markets and dollar-priced commodities. The holding figures do not apply to other countries' shares.
 - **Data source.** Yahoo Finance, with front-month futures. A contract roll can appear as a price move.

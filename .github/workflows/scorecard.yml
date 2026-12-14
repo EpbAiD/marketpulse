@@ -1,11 +1,15 @@
 name: Range Scorecard
 
-# Weekdays at 22:40 UTC, after the US close. Saves the day's range forecasts,
-# scores the ones whose 10 trading days are over, and reviews the models.
-# The commit this job makes is the proof a forecast existed before its outcome.
+# Saves the day's range forecasts after the US close, scores the ones whose
+# 10 trading days are over, and reviews the models. The commit this job makes
+# is the proof a forecast existed before its outcome.
+#
+# GitHub starts scheduled jobs late, by anything from minutes to most of a
+# day. So the job is started every hour, and the first step ends it within
+# seconds unless a US session has closed that the report does not cover yet.
 on:
   schedule:
-    - cron: "40 22 * * 1-5"
+    - cron: "20 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -21,7 +25,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Is there a finished session to report on?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Any failure here counts as "there is work": a needless full run costs
+      # minutes, a wrongly skipped one can cost a day of record.
+      - name: Check
+        id: due
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"   # a run started by hand always goes ahead
+            exit 0
+          fi
+          grep -E '^(numpy|pandas|yfinance)==' scorecard/requirements.txt > "$RUNNER_TEMP/light.txt"
+          pip install --quiet -r "$RUNNER_TEMP/light.txt" || { echo "due=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          python -m scorecard.due >> "$GITHUB_OUTPUT" || echo "due=true" >> "$GITHUB_OUTPUT"
+
   scorecard:
+    needs: check
+    if: needs.check.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
