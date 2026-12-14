@@ -116,7 +116,7 @@ regime01-*.json
 *.csv
 *.tsv
 data/
-INTERVIEW_PREP.md
+INTERVIEW_PREP*.md
 
 # Parquet files - ignore except cluster assignments and inference outputs
 *.parquet

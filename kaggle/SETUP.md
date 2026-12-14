@@ -1,3 +1,5 @@
+> **Retired.** This document describes the first version of MarketPulse, a market-regime (Bull/Bear) forecasting system that ran daily until 2026-12-14 and was then switched off. An audit in December 2026 found that its regime labels tracked interest-rate eras rather than market conditions, and that its price forecasts were no more accurate than assuming no change. It is kept as a record of what was built. The current system is described in the [README](../README.md).
+
 # Kaggle GPU Training Setup
 
 One-time setup to migrate training from Cloud Run to Kaggle's free T4 GPU.
