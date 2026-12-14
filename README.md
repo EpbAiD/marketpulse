@@ -126,7 +126,7 @@ In December 2026 it was checked against what markets had actually done:
 - **The price forecasts were no better than assuming no change.** Over about 35,000 scored forecasts the error was 1.00 to 1.04 times that of a no-change forecast. Only the VIX forecast beat it by a real margin.
 - **The retraining check could not fail.** Its error thresholds were ones a flat line passes, so models trained in January 2026 were never replaced.
 
-The daily job of that version was switched off on 2026-12-14. Its code, saved forecasts and documents remain in the repository as a record and are marked retired. The same three neural architectures were carried into the new system and tested again on a target that can be forecast, with the results shown above.
+The daily job of that version was switched off on 2026-12-14. Its code, models, saved forecasts and documents are kept in [first_version/](first_version/) as a record. The same three neural architectures were carried into the new system and tested again on a target that can be forecast, with the results shown above.
 
 ---
 
@@ -157,14 +157,14 @@ streamlit run dashboard/app.py
 scorecard/              the daily job: data, methods, scoring, model replacement, report
   PROTOCOL.md           the rules, fixed before the first live forecast
 outputs/scorecard/      the record: forecasts, scores, decisions, models, the daily report
+outputs/alerts/         what the alert jobs remember between runs
 dashboard/app.py        the public page
 tests/                  unit tests for the scoring arithmetic
 scripts/                gold and precious-metals alerts
 .github/workflows/      the daily job, the two alert jobs, and tests on every push
-docs/                   project overview, alert setup, and the first version's documents
+docs/                   project overview and alert setup
+first_version/          the retired regime forecaster, kept as a record
 ```
-
-Retired and kept as a record: `data_agent/`, `clustering_agent/`, `classification_agent/`, `forecasting_agent/`, `orchestrator/`, `cloud_run/`, `kaggle/`, `run_pipeline.py` and the other scripts at the top level, the first version's saved forecasts in `outputs/inference/`, and `DAILY_PREDICTIONS.md`.
 
 ---
 

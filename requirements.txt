@@ -1,19 +1,7 @@
-# Dashboard-only requirements (Streamlit Cloud)
-# Minimal, tested versions that work on Streamlit Cloud
-
-# Dashboard visualization
+# What the public page needs (Streamlit Cloud installs this file).
+# The page reads only the committed record in outputs/scorecard/.
 streamlit>=1.30.0
 plotly>=5.18.0
-
-# Data processing
 pandas>=2.0.0
 numpy>=1.24.0
 pyarrow>=14.0.0
-
-# Cloud storage (BigQuery)
-google-cloud-bigquery>=3.13.0
-google-cloud-bigquery-storage>=2.22.0
-db-dtypes>=1.1.1
-
-# Utilities
-pyyaml>=6.0

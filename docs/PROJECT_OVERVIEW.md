@@ -4,7 +4,7 @@ One document that explains what the project is, how it works, what the evidence 
 
 Last updated: 2026-12-14.
 
-The first version of the project is described in [PROJECT_OVERVIEW_first_system.md](PROJECT_OVERVIEW_first_system.md), which is kept as a record.
+The first version of the project is described in [first_version/docs/PROJECT_OVERVIEW_first_system.md](../first_version/docs/PROJECT_OVERVIEW_first_system.md), which is kept as a record.
 
 ---
 
@@ -191,7 +191,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 
 ## The first version and the audit
 
-**What it was.** From December 2025 to December 2026 MarketPulse forecast market regimes. It fetched 22 macro and market series each day, built 294 features and selected 31, grouped past days into three regimes with a hidden Markov model, forecast each series 10 days ahead with an ensemble of the same three neural architectures, and used a random forest to label each coming day Bull, Bear or Transitional. Neural training ran on a Kaggle GPU, results were stored in BigQuery, and a daily GitHub Actions job ran the whole thing. Its operational history, including the failures found and fixed, is in the [first overview](PROJECT_OVERVIEW_first_system.md).
+**What it was.** From December 2025 to December 2026 MarketPulse forecast market regimes. It fetched 22 macro and market series each day, built 294 features and selected 31, grouped past days into three regimes with a hidden Markov model, forecast each series 10 days ahead with an ensemble of the same three neural architectures, and used a random forest to label each coming day Bull, Bear or Transitional. Neural training ran on a Kaggle GPU, results were stored in BigQuery, and a daily GitHub Actions job ran the whole thing. Its operational history, including the failures found and fixed, is in the [first overview](../first_version/docs/PROJECT_OVERVIEW_first_system.md).
 
 **What the audit found.** In December 2026 the output was compared with what markets had actually done, using the 264 daily forecast files saved up to that point.
 
@@ -205,7 +205,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 
 **What carried over.** The three neural architectures, the daily automation, and the habit of saving every forecast. The networks were retested on the new target and are reported above next to the baselines they have to beat.
 
-**What was switched off.** The first version's daily job and its training jobs were removed on 2026-12-14. Its code, saved forecasts and documents stay in the repository, marked retired.
+**What was switched off.** The first version's daily job and its training jobs were removed on 2026-12-14. Its code, models, saved forecasts and documents are kept in [first_version/](../first_version/) as a record.
 
 ---
 
@@ -240,7 +240,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 - **Data source.** Yahoo Finance, with front-month futures. A contract roll can appear as a price move.
 - **Risk levels are uneven.** For gold, Low and Normal readings were followed by almost the same falls.
 - **The holding rule assumes cash is available** at the Treasury bill rate and that trades cost 0.05%. Tax is left out.
-- **The first version's code is still in the repository.** It is marked retired but has not been removed.
+- **The first version is kept in `first_version/` as a record.** It has not been run from that location.
 - **No agent yet.** The plan is for an AI agent to propose new model designs as challengers, with the fixed rules deciding whether one is adopted. It has not been built.
 
 ---
@@ -263,4 +263,4 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 | Unit tests | [`tests/test_scorecard.py`](../tests/test_scorecard.py) |
 | The scheduled job | [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml) |
 | Gold alerts | [`scripts/gold_dip_alerts.py`](../scripts/gold_dip_alerts.py), [setup](GOLD_ALERT_SETUP.md) |
-| The first version's documents | [overview](PROJECT_OVERVIEW_first_system.md), [technical documentation](MARKETPULSE_COMPLETE_TECHNICAL_DOCUMENTATION.md), [backtest findings](BACKTEST_FINDINGS.md) |
+| The first version | [first_version/](../first_version/): [overview](../first_version/docs/PROJECT_OVERVIEW_first_system.md), [technical documentation](../first_version/docs/MARKETPULSE_COMPLETE_TECHNICAL_DOCUMENTATION.md), [backtest findings](../first_version/docs/BACKTEST_FINDINGS.md) |

@@ -10,64 +10,26 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
 
-      - name: Install dependencies
+      # The scoring tests need no network and no neural models, so only the
+      # light packages are installed, at the versions the daily job uses.
+      - name: Install
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements_github_actions.txt
-          pip install pytest pytest-cov
+          grep -E '^(numpy|pandas|pyarrow|scipy|pytest)==' scorecard/requirements.txt > "$RUNNER_TEMP/light.txt"
+          pip install --quiet -r "$RUNNER_TEMP/light.txt"
 
-      - name: Lint with flake8
-        continue-on-error: true
-        run: |
-          pip install flake8
-          # Stop the build if there are Python syntax errors or undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          # Exit-zero treats all errors as warnings
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - name: Check that the code compiles
+        run: python -m compileall -q scorecard dashboard scripts tests
 
-      - name: Check Python imports
-        run: |
-          python -c "import sys; print(f'Python {sys.version}')"
-          python -c "import pandas; print(f'pandas {pandas.__version__}')"
-          python -c "import numpy; print(f'numpy {numpy.__version__}')"
-
-      - name: Validate project structure
-        run: |
-          echo "Checking required directories..."
-          test -d data_agent && echo "✓ data_agent" || echo "✗ data_agent missing"
-          test -d forecasting_agent && echo "✓ forecasting_agent" || echo "✗ forecasting_agent missing"
-          test -d classification_agent && echo "✓ classification_agent" || echo "✗ classification_agent missing"
-          test -d clustering_agent && echo "✓ clustering_agent" || echo "✗ clustering_agent missing"
-          test -d orchestrator && echo "✓ orchestrator" || echo "✗ orchestrator missing"
-
-          echo "Checking key files..."
-          test -f README.md && echo "✓ README.md" || echo "✗ README.md missing"
-          test -f requirements.txt && echo "✓ requirements.txt" || echo "✗ requirements.txt missing"
-          test -f run_pipeline.py && echo "✓ run_pipeline.py" || echo "✗ run_pipeline.py missing"
-
-      - name: Run tests (if test directory exists)
-        continue-on-error: true
-        run: |
-          if [ -d "tests" ]; then
-            pytest tests/ -v --cov=. --cov-report=term-missing
-          else
-            echo "No tests directory found - skipping pytest"
-          fi
-
-      - name: Summary
-        if: success()
-        run: |
-          echo "✅ All checks passed!"
-          echo "📅 Timestamp: $(date +'%Y-%m-%d %H:%M UTC')"
+      - name: Check the scoring arithmetic
+        run: python -m pytest tests/test_scorecard.py -q

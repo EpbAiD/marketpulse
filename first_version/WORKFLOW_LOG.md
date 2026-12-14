@@ -1,4 +1,4 @@
-> **Retired.** This file was written by the daily job of the first version of MarketPulse, which was switched off on 2026-12-14. Nothing is added to it any more. The current daily report is [outputs/scorecard/SCORECARD.md](outputs/scorecard/SCORECARD.md).
+> **Retired.** This file was written by the daily job of the first version of MarketPulse, which was switched off on 2026-12-14. Nothing is added to it any more. The current daily report is [outputs/scorecard/SCORECARD.md](../outputs/scorecard/SCORECARD.md).
 
 # Workflow Execution Log
 
