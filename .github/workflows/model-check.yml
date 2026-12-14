@@ -30,6 +30,7 @@ jobs:
       # The same question through GitHub's own action, to compare.
       - name: Ask through the official action
         id: official
+        if: always()
         continue-on-error: true
         uses: actions/ai-inference@v1
         with:
