@@ -58,7 +58,7 @@ It does not tell anyone when to buy or sell, and it does not make money. The evi
 
 The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's timer runs late by anything from minutes to most of a day, so the job is started every hour. Each start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
 
-1. **Test.** Eighteen unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
+1. **Test.** Twenty-four unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
 2. **Load prices.** Daily closes from Yahoo Finance, put on the S&P 500's trading calendar. A bar is used only once its session has certainly ended.
 3. **Score.** Every saved forecast whose 10 trading days are now over is scored against the prices.
 4. **Review models.** If a block of 10 scored days has completed, the replacement rules are applied.
@@ -171,6 +171,21 @@ Models are not retrained on a calendar.
 
 Every start, promotion, retirement and switch is written to `decisions.csv` with the numbers behind it.
 
+### New designs for the statistical model
+
+Retraining the same model on newer data did not help (see below), so improvement has to come from different designs. That search is automated.
+
+- Once a week, if a testing place is free, a small open AI model is shown a fixed menu of settings and the results of every design tried so far, and asked for one new design.
+- A design is screened on past data. If its error is no higher than that of the design in use, it starts forecasting every day beside it. At most two are in testing.
+- It is adopted only under the same block test as any other replacement. Otherwise it is dropped after 120 forecast days.
+- If the model is unavailable or its answer cannot be used, the next design from a fixed list is taken, and the log says so.
+
+The AI model only chooses from the menu. It cannot run code, change a file or decide an outcome. It runs in a job that can only read the repository, and a second job treats its answer as plain text, reads only menu settings from it, and scores the design itself.
+
+The model is a small open one that runs on the workflow's own machine. GitHub retired its hosted model service in July 2026, so there is no outside AI service, no key and no cost. It starts in about 80 seconds.
+
+In checks before launch, designs from the fixed list were within a few tenths of a percent of the design in use on past data. Most proposals are therefore expected to be dropped, and the page says so.
+
 **Why not just retrain regularly.** A one-off experiment before launch trained each network on data ending in each year from 2017 to 2025 and scored it on the years after. PatchTST trained through 2017 was as accurate on 2026 as PatchTST trained through 2025. For NHITS the gain from a fresher model was smaller than the difference between two trainings on identical data. That experiment was run from scratch scripts and is not part of the repository's record, so it is context and not a published result. The conclusion it points to is that better forecasts here have to come from different model designs, which is what the testing slot is for.
 
 ---
@@ -186,6 +201,8 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 | A scoring bug reaching the record | The unit tests run before the job writes anything |
 | A change breaking the daily job | The workflow has a rehearsal mode that runs everything into a temporary folder and commits nothing |
 | The holding calculation failing | It runs as a separate step that cannot stop the forecasts from being saved |
+| The design layer breaking the daily record | It keeps its own files and runs as its own step; a fault in it cannot stop the forecasts |
+| An AI model's answer doing something it should not | The model runs in a job that can only read the repository. Its answer is treated as text, only settings on the menu are read from it, and free text is reduced to plain characters before it is stored |
 
 ---
 
@@ -219,6 +236,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 - Adjusting a holding to a loss limit cut the worst fall compared with holding the same average share without adjusting. For a 3% limit the fall went from 45% to 21% and cost about half a point of growth a year. For a 2% limit it went from 37% to 16% and cost 1.5 points. For a 5% limit it went from 49% to 32% at no cost.
 - Of the methods tested, a linear model beat three neural networks on this target.
 - The scoring is designed so that results cannot be improved after the fact: forecasts are committed before outcomes, rows are never rewritten, and missed days stay missed.
+- An AI model proposes a new design for the statistical model each week from a fixed menu, and a fixed statistical test decides whether one is adopted.
 
 **Not supported, and not to be claimed:**
 
@@ -226,6 +244,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 - That it says when to buy or sell.
 - That following it makes money or beats holding.
 - That the neural networks add accuracy. So far they do not.
+- That the AI model has improved the forecasts. No design it proposed has been adopted.
 - That the live record shows anything yet. It began on 2026-12-10.
 - Any figure from the first version as a measure of market-condition accuracy, including the 98.4% classifier accuracy and the average forecast error.
 - That the "how much to hold" figure is advice. It is arithmetic on a limit the reader chooses.
@@ -241,7 +260,8 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 - **Risk levels are uneven.** For gold, Low and Normal readings were followed by almost the same falls.
 - **The holding rule assumes cash is available** at the Treasury bill rate and that trades cost 0.05%. Tax is left out.
 - **The first version is kept in `first_version/` as a record.** It has not been run from that location.
-- **No agent yet.** The plan is for an AI agent to propose new model designs as challengers, with the fixed rules deciding whether one is adopted. It has not been built.
+- **The agent's reach is narrow.** It proposes settings for the statistical model only, from a short menu. Proposing designs for the neural networks is not built.
+- **No design has been adopted.** The first proposals began testing in December 2026 and cannot be decided before about 60 forecast days have been scored.
 
 ---
 
@@ -255,6 +275,9 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 | The seven methods | [`scorecard/entrants.py`](../scorecard/entrants.py) |
 | Ranges, scores, comparison test, risk levels | [`scorecard/scoring.py`](../scorecard/scoring.py) |
 | Model replacement | [`scorecard/lifecycle.py`](../scorecard/lifecycle.py) |
+| The statistical model's settings and the menu | [`scorecard/linear.py`](../scorecard/linear.py) |
+| Proposing, screening and testing new designs | [`scorecard/designs.py`](../scorecard/designs.py), state in [`outputs/scorecard/DESIGNS.md`](../outputs/scorecard/DESIGNS.md) |
+| Asking the AI model | [`scorecard/agent.py`](../scorecard/agent.py), [`.github/workflows/design-agent.yml`](../.github/workflows/design-agent.yml) |
 | The daily job | [`scorecard/run_daily.py`](../scorecard/run_daily.py) |
 | The daily report | [`scorecard/report.py`](../scorecard/report.py), written to [`outputs/scorecard/SCORECARD.md`](../outputs/scorecard/SCORECARD.md) |
 | The loss-limit rule and its history | [`scorecard/planner.py`](../scorecard/planner.py) |

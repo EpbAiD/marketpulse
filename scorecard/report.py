@@ -191,6 +191,8 @@ def build(state: dict, asof: str, shown: str | None, today_rows: pd.DataFrame, n
             days, result = "0", "no scored days yet" if ch else "none"
         rows.append([LABEL[arch], slot["champion"]["version"], ch["version"] if ch else "none", days, result])
     L += _table(["Model", "In use (trained through)", "In testing (trained through)", "Days compared", "So far"], rows)
+    L += ["", "New designs proposed for the statistical model, and how each is doing, are listed in "
+              "[DESIGNS.md](DESIGNS.md)."]
 
     flags = []
     if scored_days >= C.HEALTH_WINDOW:

@@ -1,0 +1,126 @@
+name: Design agent
+
+# Once a week, if a testing place is free, a small open AI model is asked to
+# propose a new design for the statistical model. The model runs on this
+# workflow's own machine: no outside AI service, no key, no cost.
+#
+# The job that runs the model can only read the repository. A second job
+# checks the answer against the fixed menu, scores it on past data and, if it
+# passes, starts testing it. scorecard/PROTOCOL.md says what happens after that.
+on:
+  schedule:
+    - cron: "10 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run everything in a scratch folder and commit nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  propose:
+    name: Ask the model for a design
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      due: ${{ steps.brief.outputs.due }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          grep -E '^(numpy|pandas|pyarrow|scipy|yfinance)==' scorecard/requirements.txt > "$RUNNER_TEMP/light.txt"
+          pip install --quiet -r "$RUNNER_TEMP/light.txt"
+
+      - name: Rehearsal settings
+        if: inputs.dry_run == true
+        run: echo "SCORECARD_DIR=$RUNNER_TEMP/scorecard" >> "$GITHUB_ENV"
+
+      - name: Write the question, if a testing place is free
+        id: brief
+        run: |
+          mkdir -p "$RUNNER_TEMP/proposal"
+          python -m scorecard.designs brief "$RUNNER_TEMP/proposal/brief.txt"
+
+      # If the model cannot be started the next job takes a design from the
+      # fixed list instead, so a failure here does not fail the run.
+      - name: Start a small open model on this machine
+        if: steps.brief.outputs.due == 'true'
+        continue-on-error: true
+        run: bash scorecard/start_model.sh
+
+      - name: Ask the model
+        if: steps.brief.outputs.due == 'true'
+        run: |
+          cat "$RUNNER_TEMP/proposal/brief.txt"
+          python -m scorecard.agent --propose "$RUNNER_TEMP/proposal/brief.txt" "$RUNNER_TEMP/proposal/proposal.json"
+
+      - name: Keep the question and the answer
+        if: steps.brief.outputs.due == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+          retention-days: 90
+
+  register:
+    name: Check the answer and start testing it
+    needs: propose
+    if: needs.propose.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: |
+          grep -E '^(numpy|pandas|pyarrow|scipy|yfinance)==' scorecard/requirements.txt > "$RUNNER_TEMP/light.txt"
+          pip install --quiet -r "$RUNNER_TEMP/light.txt"
+
+      - name: Rehearsal settings
+        if: inputs.dry_run == true
+        run: echo "SCORECARD_DIR=$RUNNER_TEMP/scorecard" >> "$GITHUB_ENV"
+
+      - name: Fetch the answer
+        uses: actions/download-artifact@v4
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+
+      # The answer is treated as untrusted text: only settings on the menu
+      # are read from it, and the design is scored here before anything is kept.
+      - name: Check the answer and score it on past data
+        run: |
+          python -m scorecard.designs register "$RUNNER_TEMP/proposal/proposal.json"
+          cat "${SCORECARD_DIR:-outputs/scorecard}/DESIGNS.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        if: inputs.dry_run != true
+        run: |
+          git add outputs/scorecard
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "designs: weekly proposal [skip ci]"
+          git pull --rebase --autostash origin main
+          git push

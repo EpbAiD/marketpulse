@@ -235,3 +235,121 @@ def test_job_runs_only_when_a_session_has_closed_since_the_report():
     assert due.is_due("2026-12-11", "2026-12-10")           # a session has closed since
     assert due.is_due(None, "2026-12-10")                   # prices unavailable: run, never skip
     assert due.is_due("2026-12-11", None)                   # no report yet
+
+
+def _simple_rows(lifecycle, inputs, positions):
+    fc = lifecycle.base_forecasts(inputs, positions)
+    return fc[fc["entrant"] == "simple"].sort_values(["asset", "ds"])["log_vol"].values
+
+
+def test_the_first_design_is_exactly_the_simple_model():
+    from scorecard import linear
+
+    prices, vix = market()
+    inputs = data.build_inputs(prices, vix)
+    feat = linear.features(inputs)
+    for asset in ("GSPC", "TNX"):
+        positions = sorted(inputs.loc[inputs["unique_id"] == asset, "ds"])[-40:]
+        old = entrants.simple(inputs[inputs["unique_id"] == asset], positions)
+        new = linear.forecasts(feat[feat["unique_id"] == asset], positions, linear.DEFAULT)
+        assert len(old) == len(new) == 40
+        assert np.allclose(old.values, new.values, atol=1e-10)
+
+
+def test_a_design_must_come_from_the_menu():
+    from scorecard import linear
+
+    assert linear.validate({}) == linear.DEFAULT
+    assert linear.key({"windows": [66, 1, 5, 22, 10]}) == linear.key(linear.DEFAULT)
+    for bad in ({"windows": [3]}, {"windows": []}, {"windows": [1, 1]}, {"ridge": 0.5}, {"vix": "yes"},
+                {"train_days": 100}, {"learning_rate": 1}, "run this"):
+        with pytest.raises(ValueError):
+            linear.validate(bad)
+
+
+def test_designs_and_their_extra_inputs_use_only_the_past():
+    from scorecard import linear
+
+    prices, vix = market(n=1100)
+    full = linear.features(data.build_inputs(prices, vix))
+    cut = linear.features(data.build_inputs(prices.iloc[:-30], vix.iloc[:-30]))
+    both = full.merge(cut, on=["unique_id", "date"], suffixes=("", "_cut"))
+    for col in ("rv132", "rv252", "vix5", "mkt"):
+        assert both[col].notna().sum() > 500
+        assert np.allclose(both[col], both[col + "_cut"], equal_nan=True)
+    spec = linear.validate({"windows": [1, 22, 132, 252], "vix_change": True, "market": True, "ridge": 0.1,
+                            "train_days": 1260})
+    late, early = full[full["unique_id"] == "GOLD"], cut[cut["unique_id"] == "GOLD"]
+    day = int(early["ds"].max())
+    assert linear.forecasts(late, [day], spec).iloc[0] == pytest.approx(linear.forecasts(early, [day], spec).iloc[0])
+
+
+def test_an_adopted_design_takes_over_and_a_broken_file_does_not(tmp_path, monkeypatch):
+    import json
+
+    from scorecard import lifecycle, linear
+
+    monkeypatch.setattr(C, "OUT_DIR", tmp_path)
+    prices, vix = market(n=1100)
+    inputs = data.build_inputs(prices, vix)
+    positions = sorted(inputs["ds"].unique())[-5:]
+    first = _simple_rows(lifecycle, inputs, positions)
+
+    spec = linear.validate({"windows": [1, 5, 10, 22, 66, 132], "ridge": 0.01})
+    (tmp_path / linear.STATE_FILE).write_text(json.dumps(
+        {"adopted": {"id": "d001", "spec": spec, "since": "2019-01-01"}, "designs": []}))
+    feat = linear.features(inputs)
+    want = np.concatenate([linear.forecasts(f, positions, spec).values for _, f in feat.groupby("unique_id")])
+    adopted = _simple_rows(lifecycle, inputs, positions)
+    assert np.allclose(adopted, want) and not np.allclose(adopted, first)
+
+    (tmp_path / linear.STATE_FILE).write_text("not json")
+    assert np.allclose(_simple_rows(lifecycle, inputs, positions), first)
+
+
+def test_a_proposal_is_checked_before_it_is_tested(tmp_path, monkeypatch):
+    from scorecard import designs, linear
+
+    monkeypatch.setattr(C, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(C, "BACKTEST_TRAINED_THROUGH", "2018-06-01")
+    prices, vix = market(n=1100)
+    feat, outs, cal = designs.context(market=(prices, vix, {}))
+    state = designs.load()
+
+    # An answer that repeats the design in use, and one off the menu, both fall back to the fixed list.
+    repeat = designs.register(state, dict(linear.DEFAULT, reason="same again"), "m", feat, outs, cal, "2019-03-01")
+    off_menu = designs.register(state, {"windows": [3], "reason": "x"}, "m", feat, outs, cal, "2019-03-01")
+    assert repeat["proposer"] == off_menu["proposer"] == "fixed list"
+    assert linear.key(repeat["spec"]) != linear.key(off_menu["spec"])
+    for entry in (repeat, off_menu):
+        assert entry["status"] == ("testing" if entry["past_ratio"] <= 1.0 else "rejected")
+
+    # A usable answer is taken, with its free text reduced to plain characters.
+    state["designs"] = [dict(d, status="rejected") for d in state["designs"]]
+    answer = {"windows": [5, 22, 252], "vix": True, "ridge": 1.0, "reason": "<b>try|this</b>\n now", "junk": 1}
+    used = designs.register(state, answer, "small-model", feat, outs, cal, "2019-03-01")
+    assert used["proposer"] == "AI model (small-model)" and used["spec"]["windows"] == [5, 22, 252]
+    assert used["reason"] == "btrythis/b now"
+
+    # With both places taken nothing more is registered.
+    state["designs"] = [dict(d, status="testing") for d in state["designs"][:designs.SLOTS]]
+    assert designs.register(state, {"windows": [1, 5]}, "m", feat, outs, cal, "2019-03-01") is None
+    decisions = pd.read_csv(tmp_path / "decisions.csv")
+    assert list(decisions["subject"]) == ["protocol", "design", "design", "design"]
+
+
+def test_a_start_just_before_the_close_waits_for_it():
+    from datetime import datetime, timedelta, timezone
+
+    from scorecard import due
+
+    monday = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    final = monday.replace(hour=due.FINAL_AT[0], minute=due.FINAL_AT[1])
+    assert due.seconds_until_final(final - timedelta(minutes=20)) == 20 * 60 + 45
+    assert due.seconds_until_final(final - timedelta(minutes=61)) is None     # too early: let a later start wait
+    assert due.seconds_until_final(final + timedelta(minutes=1)) is None      # already final
+    assert due.seconds_until_final(final - timedelta(days=2, minutes=20)) is None   # a Saturday
+    # After the wait the session really does count as finished.
+    after = final - timedelta(minutes=20) + timedelta(seconds=20 * 60 + 45)
+    assert data.last_final_session(after) == monday.date()
+    assert data.last_final_session(final - timedelta(seconds=1)) == monday.date() - timedelta(days=1)

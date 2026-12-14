@@ -93,8 +93,9 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - **Baselines beside every method.** A method only counts as useful if it beats "the same as the last 10 days".
 - **The test on past data is labelled as such** and kept apart from the live record. The live record started on 2026-12-10. A forecast can only be checked after its 10 trading days, and it will take months before the live results mean much.
 - **Models are replaced on evidence, not on a calendar.** Each neural network has a version in use and a retrained version forecasting beside it. The retrained one takes over only if it is reliably more accurate over at least 60 forecast days. After 120 days without that it is dropped. The published method is chosen by the same test.
+- **New designs are proposed by an AI model and decided by the rules.** Once a week a small open AI model, running on the workflow's own machine, proposes new settings for the statistical model from a fixed menu. A proposal is screened on past data, then forecasts beside the design in use, and is adopted only if it passes the same test as every other replacement. The model cannot change code or decide anything. Progress is in [DESIGNS.md](outputs/scorecard/DESIGNS.md).
 - **Every decision is logged** with the numbers it rested on, in [decisions.csv](outputs/scorecard/decisions.csv).
-- **The arithmetic is tested before every run.** Eighteen unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
+- **The arithmetic is tested before every run.** Twenty-four unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
 
 ---
 
@@ -104,6 +105,7 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - It covers US markets and commodities priced in US dollars. The holding figures do not apply to the shares of other countries.
 - Prices come from Yahoo Finance. Futures use the front contract, so a contract roll can show up as a move.
 - GitHub often starts scheduled jobs hours late, so the job is started every hour and does nothing unless a US session has closed since the last report. A forecast that is still not saved before the next session can open is counted as missed.
+- The designs the AI model can choose from differ little from one another, so most proposals are expected to be dropped. No design has been adopted so far.
 - Ranges are wrong about 2 times in 10 by design.
 - Nothing here is investment advice.
 
@@ -161,7 +163,7 @@ outputs/alerts/         what the alert jobs remember between runs
 dashboard/app.py        the public page
 tests/                  unit tests for the scoring arithmetic
 scripts/                gold and precious-metals alerts
-.github/workflows/      the daily job, the two alert jobs, and tests on every push
+.github/workflows/      the daily job, the weekly design agent, the two alert jobs, tests on every push
 docs/                   project overview and alert setup
 first_version/          the retired regime forecaster, kept as a record
 ```
@@ -170,7 +172,7 @@ first_version/          the retired regime forecaster, kept as a record
 
 ## Built with
 
-Python 3.11, pandas, NumPy, SciPy, PyTorch and NeuralForecast (NHITS, NBEATSx, PatchTST), Streamlit, Plotly, pytest and GitHub Actions. Prices from Yahoo Finance.
+Python 3.11, pandas, NumPy, SciPy, PyTorch and NeuralForecast (NHITS, NBEATSx, PatchTST), Streamlit, Plotly, pytest and GitHub Actions. The design agent uses a small open model (Qwen 2.5, 7B) run with Ollama inside the workflow. Prices from Yahoo Finance.
 
 ---
 

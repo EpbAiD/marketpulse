@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
-from . import entrants, scoring
+from . import entrants, linear, scoring
 
 H = C.HORIZON
 
@@ -61,16 +61,36 @@ def _calendar(inputs: pd.DataFrame) -> pd.DataFrame:
 
 
 def base_forecasts(inputs: pd.DataFrame, positions) -> pd.DataFrame:
-    """naive, average and simple for every asset at the given positions."""
+    """naive, average and simple for every asset at the given positions.
+
+    The simple model uses the design the record started with, unless a later
+    design has been adopted after live testing (see designs.py).
+    """
     positions = list(positions)
+    adopted = linear.adopted()
+    frame = linear.features(inputs) if adopted else inputs
     rows = []
-    for asset, f in inputs.groupby("unique_id"):
+    for asset, f in frame.groupby("unique_id"):
         f = f.sort_values("ds")
+        simple = linear.forecasts(f, positions, adopted["spec"]) if adopted else entrants.simple(f, positions)
         for name, series in (("naive", entrants.naive(f)), ("average", entrants.average(f)),
-                             ("simple", entrants.simple(f, positions))):
+                             ("simple", simple)):
             s = series.reindex(positions).dropna()
             rows.append(pd.DataFrame({"asset": asset, "ds": s.index, "entrant": name, "log_vol": s.values}))
     return pd.concat(rows, ignore_index=True)
+
+
+def with_adopted_history(history: pd.DataFrame, inputs: pd.DataFrame, outcomes: pd.DataFrame) -> pd.DataFrame:
+    """Replace the simple model's past forecasts with the adopted design's own.
+
+    A range is scaled by how a method's past forecasts turned out. After a
+    design is adopted, that history has to be the new design's, worked out
+    day by day from the start of the data, not its predecessor's.
+    """
+    own = base_forecasts(inputs, sorted(inputs["ds"].unique()))
+    own = own[own["entrant"] == "simple"].merge(
+        outcomes[["asset", "ds", "realised_move"]], on=["asset", "ds"], how="left").assign(role="model")
+    return pd.concat([history[history["entrant"] != "simple"], own[list(history.columns)]], ignore_index=True)
 
 
 def add_blend(rows: pd.DataFrame) -> pd.DataFrame:
@@ -211,6 +231,9 @@ def todays_forecasts(state: dict, inputs: pd.DataFrame, history: pd.DataFrame) -
     """
     last = int(inputs["ds"].max())
     rows = [base_forecasts(inputs, [last]).assign(version="")]
+    adopted = linear.adopted()
+    if adopted:
+        rows[0].loc[rows[0]["entrant"] == "simple", "version"] = adopted["id"]
     testing = []
     for arch in C.NEURAL:
         slot = state["slots"][arch]

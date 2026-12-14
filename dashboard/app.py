@@ -101,6 +101,9 @@ def load() -> dict | None:
         "state": json.loads((DATA / "state.json").read_text()),
         "evidence": pd.read_csv(DATA / "level_evidence.csv"),
         "limits": pd.read_csv(DATA / "limit_evidence.csv") if (DATA / "limit_evidence.csv").exists() else None,
+        "designs": json.loads((DATA / "designs.json").read_text()) if (DATA / "designs.json").exists() else None,
+        "design_days": (pd.read_csv(DATA / "design_forecasts.csv", dtype=str).groupby("design")["asof_date"].nunique().to_dict()
+                        if (DATA / "design_forecasts.csv").exists() else {}),
     }
 
 
@@ -375,6 +378,32 @@ st.markdown("<table class='risk'><tr><th>Method</th><th>Error against the first 
             f"<th>Ranges that held</th><th>Days checked</th></tr>{rows}</table>", unsafe_allow_html=True)
 st.markdown(f'<p class="note">From the {record_name}. Error below 1.00 means better than assuming the next 10 '
             'days will look like the last 10.</p>', unsafe_allow_html=True)
+
+if data["designs"] is not None:
+    st.markdown("### New versions under test")
+    st.markdown('<p class="lede">Each week an AI model proposes a new version of the statistical model, chosen '
+                'from a fixed list of settings. A proposal is first checked on past data, then tested beside the '
+                'version in use. It takes over only if it is clearly more accurate on forecasts saved in '
+                'advance. Most proposals are expected to be dropped.</p>', unsafe_allow_html=True)
+    proposals = data["designs"].get("designs", [])
+    if proposals:
+        rows = ""
+        for number, d in enumerate(proposals, start=1):
+            days = data["design_days"].get(d["id"], 0)
+            status = {"testing": f"In testing, {days} days so far",
+                      "rejected": "Turned down: no better on past data",
+                      "retired": "Dropped: no clear gain in testing",
+                      "dropped": "Testing ended when another version was adopted",
+                      "adopted": "Adopted"}.get(d["status"], d["status"])
+            who = "AI model" if str(d.get("proposer", "")).startswith("AI model") else "Fixed list"
+            rows = (f"<tr><td>Version {number}</td><td>{d['proposed']}</td><td>{who}</td>"
+                    f"<td>{status}</td></tr>") + rows
+        st.markdown("<table class='risk'><tr><th>Proposal</th><th>Proposed</th><th>Proposed by</th>"
+                    f"<th>Status</th></tr>{rows}</table>", unsafe_allow_html=True)
+        st.markdown('<p class="note">"Fixed list" means the AI model was not available or its answer could not '
+                    'be used, so the next prepared proposal was taken.</p>', unsafe_allow_html=True)
+    else:
+        st.markdown('<p class="note">No proposal has been made yet.</p>', unsafe_allow_html=True)
 
 st.markdown('<div class="small">This page is general information about how markets have behaved. It is not '
             'investment advice and does not take your circumstances into account. Ranges miss about 2 times '

@@ -6,7 +6,8 @@ picks settings from a fixed menu. It cannot run code, change a file or decide
 anything: its answer is checked against the menu, and the fixed rules in
 PROTOCOL.md decide whether a design is ever used.
 
-    python -m scorecard.agent --probe     # is a model running and answering?
+    python -m scorecard.agent --probe                 # is a model running and answering?
+    python -m scorecard.agent --propose BRIEF OUT     # ask the question in BRIEF, save the answer
 
 Standard library only, so it runs before anything is installed.
 """
@@ -20,6 +21,8 @@ import time
 import urllib.request
 
 URL = os.environ.get("DESIGN_MODEL_URL", "http://127.0.0.1:11434")
+SYSTEM = ("You help choose settings for a statistical forecasting model. "
+          "You reply with one JSON object and nothing else.")
 
 
 def chat(model: str, system: str, user: str, timeout: int = 900) -> str:
@@ -71,7 +74,26 @@ def probe() -> int:
     return 0 if answer else 1
 
 
+def propose(brief_path: str, out_path: str) -> int:
+    """Ask the model the question in `brief_path` and save whatever came back.
+
+    Never fails: with no usable answer the next job takes a design from the
+    fixed list instead.
+    """
+    with open(brief_path) as f:
+        question = f.read()
+    answer, model = ask(SYSTEM, question)
+    if answer is None and model:
+        answer, model = ask(SYSTEM, question)          # one more try
+    with open(out_path, "w") as f:
+        json.dump({"answer": answer, "model": model}, f)
+    print(f"Model: {model or 'none'}. Answer: {answer}")
+    return 0
+
+
 if __name__ == "__main__":
     if "--probe" in sys.argv:
         raise SystemExit(probe())
+    if len(sys.argv) == 4 and sys.argv[1] == "--propose":
+        raise SystemExit(propose(sys.argv[2], sys.argv[3]))
     print(__doc__)

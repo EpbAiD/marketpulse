@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from . import config as C
-from . import data, lifecycle, report, scoring
+from . import data, lifecycle, linear, report, scoring
 
 RECORD_COLS = ["asof_date", "made_at_utc", "asset", "entrant", "role", "version", "log_vol", "vol",
                "range_lo", "range_hi", "usual_vol", "asof_close", "stale_days"]
@@ -101,6 +101,8 @@ def main(now_utc: datetime | None = None, market=None) -> None:
     else:
         keep = ["entrant", "asset", "ds", "role", "log_vol", "realised_move"]
         history = pd.concat([backtest[keep], live[keep]], ignore_index=True)
+        if linear.adopted():
+            history = lifecycle.with_adopted_history(history, inputs, outs)
         rec = lifecycle.todays_forecasts(state, inputs, history)
         latest = inputs[inputs["ds"] == inputs["ds"].max()].set_index("unique_id")
         close = latest["close"]

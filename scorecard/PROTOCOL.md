@@ -1,6 +1,6 @@
-# Scoring protocol, version 1
+# Scoring protocol, version 2
 
-These are the rules the daily market risk report is run by. They were fixed on 2026-12-10, before the first live forecast. A change to any of them needs a new version number and an entry in the decision log; past results are never rescored under new rules.
+These are the rules the daily market risk report is run by. Version 1 was fixed on 2026-12-10, before the first live forecast. Version 2, of 2026-12-14, adds the section "New designs for the statistical model" and changes no earlier rule. A change to any rule needs a new version number and an entry in the decision log; past results are never rescored under new rules.
 
 ## What is forecast
 
@@ -21,7 +21,7 @@ S&P 500, Nasdaq Composite, gold, silver, crude oil, copper, the US dollar index 
 |---|---|
 | Naive | Assumes the next 10 days will be like the last 10. This is the bar every other method has to clear. |
 | Average | Assumes the next 10 days will be like the average of the last five years. |
-| Simple | A linear model on recent move sizes and the VIX, refitted every day on all earlier data. |
+| Simple | A linear model on recent move sizes and the VIX, refitted every day on all earlier data. Its settings can only change through the testing described under "New designs for the statistical model". |
 | NHITS, NBEATSx, PatchTST | Neural networks, each trained once across all eight markets. |
 | Blend | Half the simple model, half the average of the three neural models. |
 
@@ -71,6 +71,19 @@ The method that supplies the published range is chosen the same way. It starts a
 
 Every start, promotion, retirement and switch is written to `outputs/scorecard/decisions.csv` with the numbers it rested on.
 
+## New designs for the statistical model
+
+The statistical model's settings can change, but only through testing.
+
+- **The menu.** A design is a choice of: which past periods of move size to use (1, 5, 10, 22, 66, 132 or 252 trading days); whether to use the VIX, the 5-day change in the VIX, and how unsettled the other markets are; how strongly the weights are held back (0, 0.01, 0.1 or 1); and whether to fit on all history or only the last 5 or 10 years. Nothing outside the menu can be proposed.
+- **Who proposes.** Once a week, if a testing place is free, a small open AI model is given the menu and the results so far and asked for one design. It runs on the workflow's own machine. It cannot run code or change a file, and its answer is checked against the menu. If it is unavailable, or its answer is off the menu or repeats an earlier design, the next untried design from a fixed list in the code is used instead. The log says which of the two it was.
+- **Screening.** A proposal enters testing only if, over the backtest period, its error is no higher than that of the design in use. One that fails is logged and not tested.
+- **Testing.** At most two designs are in testing. Each forecasts every day beside the design in use. Its forecasts are saved to `outputs/scorecard/design_forecasts.csv` under the same rules as the main record: saved before 13:30 UTC on the next weekday, and never rewritten.
+- **Decision.** The same test as every other replacement. Results are compared in blocks of 10 forecast days. A design is adopted at 6 or more blocks with its error lower at one-sided p < 0.025, and dropped at 12 blocks.
+- **Adoption.** From the next forecast after adoption, the statistical model uses the new design. Its ranges are scaled by that design's own day-by-day history. Any other design in testing is dropped, because it was being compared with a design no longer in use.
+
+The current state is in `outputs/scorecard/DESIGNS.md`.
+
 ## Known limits
 
 - Ten-day forecasts made daily overlap. A year of record holds about 25 independent periods per market, so differences between methods take months to confirm.
@@ -78,4 +91,6 @@ Every start, promotion, retirement and switch is written to `outputs/scorecard/d
 - A range that reaches further on one side than the other reflects how the past 1,000 forecasts for that market turned out, which includes any trend over those years. It is not a prediction that the trend continues.
 - The first ranges are calibrated on the backtest, where the neural models are older versions than a freshly trained one would be.
 - The risk level separates calm from rough periods more clearly for some markets than others. The report shows the figures for each market so the difference is visible.
+- Proposed designs are screened on the same past period again and again, so the screen will favour designs that happen to fit those years. It only decides what gets tested. Adoption rests on live forecasts alone.
+- The designs on the menu differ little from one another. In checks before launch, designs from the fixed list were within a few tenths of a percent of the design in use on past data, so most are expected to be dropped without being adopted.
 - Nothing here is investment advice. The ranges describe how large moves have tended to be, and they will be wrong about 2 times in 10 by design.

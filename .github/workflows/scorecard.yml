@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       due: ${{ steps.due.outputs.due }}
+      wait: ${{ steps.due.outputs.wait }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,10 +56,21 @@ jobs:
 
   scorecard:
     needs: check
-    if: needs.check.outputs.due == 'true'
+    if: needs.check.outputs.due == 'true' || needs.check.outputs.wait != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 160
     steps:
+      # A start that arrived in the hour before today's session is final
+      # waits here, so the report comes out as soon as the prices can be used.
+      - name: Wait for today's session to be final
+        if: needs.check.outputs.wait != ''
+        env:
+          WAIT: ${{ needs.check.outputs.wait }}
+        run: |
+          case "$WAIT" in ''|*[!0-9]*) echo "No wait."; exit 0;; esac
+          echo "Waiting $WAIT seconds."
+          sleep "$WAIT"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -91,6 +103,13 @@ jobs:
         run: |
           python -m scorecard.run_daily
           cat "${SCORECARD_DIR:-outputs/scorecard}/SCORECARD.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # New designs for the statistical model forecast beside it and are
+      # reviewed here. Kept as its own step so a fault in it cannot cost the
+      # day's record.
+      - name: Test new designs beside the model in use
+        continue-on-error: true
+        run: python -m scorecard.designs daily
 
       # The loss-limit history is a description of the forecasts, not part of
       # the record. If it fails, the day's forecasts are still committed.

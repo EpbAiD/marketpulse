@@ -7,7 +7,7 @@ and a note in the decision log, not a quiet edit.
 import os
 from pathlib import Path
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 
 # What is forecast: the size of daily moves over the next HORIZON trading days,
 # and a range that the total move over those days should fall inside
