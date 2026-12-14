@@ -35,9 +35,15 @@ def _call(method: str, path: str, token: str, body: dict | None = None, timeout:
     request = urllib.request.Request(
         API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                 "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28"})
+                 "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28",
+                 "User-Agent": "scorecard-design-agent"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode())
+        text = response.read().decode(errors="replace")
+        try:
+            return json.loads(text)
+        except ValueError:
+            kind = response.headers.get("Content-Type", "?")
+            raise RuntimeError(f"HTTP {response.status}, {kind}, not JSON: {text[:160]!r}") from None
 
 
 def _why(exc: Exception) -> str:
