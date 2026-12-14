@@ -89,6 +89,7 @@ def ensure_started(state: dict, today: str) -> None:
     """Note, once, that the record now runs under the protocol version that added design testing."""
     if state.get("started"):
         return
+    C.OUT_DIR.mkdir(parents=True, exist_ok=True)
     state["started"] = today
     lifecycle.log_decision(
         today, "protocol", f"version {C.PROTOCOL_VERSION}",
@@ -165,7 +166,6 @@ def brief(state: dict, base_errors: pd.DataFrame) -> str:
     overall = base_errors["err"].mean() / base_errors["naive_err"].mean()
     markets = ", ".join(f"{C.ASSETS[a]['name']} {r['err'] / r['naive_err']:.2f}" for a, r in by_market.iterrows())
     past = [f"- {json.dumps(linear.validate(d['spec']), sort_keys=True)} -> {_result(d)}" for d in state["designs"]]
-    example = dict(base, reason="one short sentence")
     return "\n".join([
         "TASK",
         "A model forecasts how large daily price moves will be over the next 10 trading days, for 8 markets "
@@ -189,9 +189,10 @@ def brief(state: dict, base_errors: pd.DataFrame) -> str:
         *(past or ["- nothing yet"]),
         "",
         "YOUR JOB",
-        "Propose ONE combination of settings that is not listed above and that you expect to forecast better. "
-        "Reply with JSON only, in exactly this shape:",
-        json.dumps(example),
+        "Propose ONE combination of settings that you expect to forecast better. It must differ in at least one "
+        "setting from the design under IN USE NOW and from every design under ALREADY TRIED. Reply with one JSON "
+        'object that has exactly these keys: "windows", "vix", "vix_change", "market", "ridge", "train_days" and '
+        '"reason" (one short sentence saying why).',
     ]) + "\n"
 
 
@@ -397,6 +398,8 @@ def main(argv: list[str]) -> int:
         if due:
             feat, outs, cal = context()
             Path(argv[2]).write_text(brief(state, past_errors(feat, outs, cal, in_use(state))))
+            seen = [dict(linear.DEFAULT)] + [linear.validate(d["spec"]) for d in state["designs"]]
+            Path(argv[2]).with_name("tried.json").write_text(json.dumps(seen))
         _tell_workflow("due", "true" if due else "false")
     elif command == "register" and len(argv) > 2:
         answer, model = None, ""

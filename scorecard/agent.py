@@ -7,7 +7,7 @@ anything: its answer is checked against the menu, and the fixed rules in
 PROTOCOL.md decide whether a design is ever used.
 
     python -m scorecard.agent --probe                 # is a model running and answering?
-    python -m scorecard.agent --propose BRIEF OUT     # ask the question in BRIEF, save the answer
+    python -m scorecard.agent --propose BRIEF OUT [TRIED]   # ask the question in BRIEF, save the answer
 
 Standard library only, so it runs before anything is installed.
 """
@@ -74,26 +74,56 @@ def probe() -> int:
     return 0 if answer else 1
 
 
-def propose(brief_path: str, out_path: str) -> int:
+MENU_KEYS = ("windows", "vix", "vix_change", "market", "ridge", "train_days")
+
+
+def settings(answer: dict) -> str:
+    """The menu settings in an answer, in one spelling, for spotting a repeat."""
+    picked = {k: answer.get(k) for k in MENU_KEYS}
+    if isinstance(picked["windows"], list):
+        try:
+            picked["windows"] = sorted(picked["windows"])
+        except TypeError:
+            pass
+    if isinstance(picked["ridge"], (int, float)) and not isinstance(picked["ridge"], bool):
+        picked["ridge"] = float(picked["ridge"])
+    return json.dumps(picked, sort_keys=True)
+
+
+def propose(brief_path: str, out_path: str, tried_path: str | None = None, attempts: int = 3) -> int:
     """Ask the model the question in `brief_path` and save whatever came back.
 
+    A small model often hands back a design it was just shown, so an answer
+    that repeats one is sent back with a note, up to `attempts` times in all.
     Never fails: with no usable answer the next job takes a design from the
     fixed list instead.
     """
     with open(brief_path) as f:
-        question = f.read()
-    answer, model = ask(SYSTEM, question)
-    if answer is None and model:
-        answer, model = ask(SYSTEM, question)          # one more try
+        brief = f.read()
+    tried = set()
+    if tried_path and os.path.exists(tried_path):
+        with open(tried_path) as f:
+            tried = {settings(spec) for spec in json.load(f)}
+    question, answer, model = brief, None, ""
+    for attempt in range(1, attempts + 1):
+        answer, model = ask(SYSTEM, question)
+        print(f"Attempt {attempt}. Model: {model or 'none'}. Answer: {answer}", flush=True)
+        if not model:
+            break
+        if answer is None:
+            continue
+        if settings(answer) not in tried:
+            break
+        question = (brief + "\nYour last answer repeated a design that is in use or already tried:\n"
+                    + settings(answer) + "\nChange at least one setting and answer again.\n")
     with open(out_path, "w") as f:
         json.dump({"answer": answer, "model": model}, f)
-    print(f"Model: {model or 'none'}. Answer: {answer}")
     return 0
 
 
 if __name__ == "__main__":
     if "--probe" in sys.argv:
         raise SystemExit(probe())
-    if len(sys.argv) == 4 and sys.argv[1] == "--propose":
-        raise SystemExit(propose(sys.argv[2], sys.argv[3]))
+    if len(sys.argv) in (4, 5) and sys.argv[1] == "--propose":
+        raise SystemExit(propose(*sys.argv[2:]))
     print(__doc__)

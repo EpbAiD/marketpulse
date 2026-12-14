@@ -353,3 +353,26 @@ def test_a_start_just_before_the_close_waits_for_it():
     after = final - timedelta(minutes=20) + timedelta(seconds=20 * 60 + 45)
     assert data.last_final_session(after) == monday.date()
     assert data.last_final_session(final - timedelta(seconds=1)) == monday.date() - timedelta(days=1)
+
+
+def test_an_answer_that_repeats_a_design_is_sent_back(tmp_path, monkeypatch):
+    import json
+
+    from scorecard import agent, linear
+
+    assert agent.settings({"windows": [66, 1, 5, 22, 10], "vix": True, "vix_change": False, "market": False,
+                           "ridge": 0, "train_days": None, "reason": "x"}) == agent.settings(linear.DEFAULT)
+    fresh = dict(linear.DEFAULT, vix_change=True, reason="new")
+    replies = [dict(linear.DEFAULT, reason="same"), None, fresh]
+    questions = []
+
+    def fake_ask(system, question):
+        questions.append(question)
+        return replies[len(questions) - 1], "small-model"
+
+    monkeypatch.setattr(agent, "ask", fake_ask)
+    (tmp_path / "brief.txt").write_text("the question\n")
+    (tmp_path / "tried.json").write_text(json.dumps([linear.DEFAULT]))
+    agent.propose(str(tmp_path / "brief.txt"), str(tmp_path / "out.json"), str(tmp_path / "tried.json"))
+    assert json.loads((tmp_path / "out.json").read_text()) == {"answer": fresh, "model": "small-model"}
+    assert len(questions) == 3 and "repeated a design" in questions[1] and questions[0] == "the question\n"

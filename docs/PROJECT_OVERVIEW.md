@@ -58,7 +58,7 @@ It does not tell anyone when to buy or sell, and it does not make money. The evi
 
 The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's timer runs late by anything from minutes to most of a day, so the job is started every hour. Each start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
 
-1. **Test.** Twenty-four unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
+1. **Test.** Twenty-five unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
 2. **Load prices.** Daily closes from Yahoo Finance, put on the S&P 500's trading calendar. A bar is used only once its session has certainly ended.
 3. **Score.** Every saved forecast whose 10 trading days are now over is scored against the prices.
 4. **Review models.** If a block of 10 scored days has completed, the replacement rules are applied.

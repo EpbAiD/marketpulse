@@ -62,7 +62,7 @@ jobs:
         if: steps.brief.outputs.due == 'true'
         run: |
           cat "$RUNNER_TEMP/proposal/brief.txt"
-          python -m scorecard.agent --propose "$RUNNER_TEMP/proposal/brief.txt" "$RUNNER_TEMP/proposal/proposal.json"
+          python -m scorecard.agent --propose "$RUNNER_TEMP/proposal/brief.txt" "$RUNNER_TEMP/proposal/proposal.json" "$RUNNER_TEMP/proposal/tried.json"
 
       - name: Keep the question and the answer
         if: steps.brief.outputs.due == 'true'

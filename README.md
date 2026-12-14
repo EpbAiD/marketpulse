@@ -95,7 +95,7 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - **Models are replaced on evidence, not on a calendar.** Each neural network has a version in use and a retrained version forecasting beside it. The retrained one takes over only if it is reliably more accurate over at least 60 forecast days. After 120 days without that it is dropped. The published method is chosen by the same test.
 - **New designs are proposed by an AI model and decided by the rules.** Once a week a small open AI model, running on the workflow's own machine, proposes new settings for the statistical model from a fixed menu. A proposal is screened on past data, then forecasts beside the design in use, and is adopted only if it passes the same test as every other replacement. The model cannot change code or decide anything. Progress is in [DESIGNS.md](outputs/scorecard/DESIGNS.md).
 - **Every decision is logged** with the numbers it rested on, in [decisions.csv](outputs/scorecard/decisions.csv).
-- **The arithmetic is tested before every run.** Twenty-four unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
+- **The arithmetic is tested before every run.** Twenty-five unit tests, including checks that no input or range uses data from after the forecast day, run first. If one fails, the job stops before it writes anything.
 
 ---
 
