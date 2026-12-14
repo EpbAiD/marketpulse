@@ -1,18 +1,17 @@
 name: Design agent check
 
-# Started by hand. Confirms that the free model service GitHub provides can be
-# reached from a workflow in this repository, and lists the models on offer.
+# Started by hand. Confirms that a small open AI model can be started on the
+# workflow's own machine and answers a question. Nothing is written anywhere.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  models: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,39 +21,10 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Start a small open model on this machine
+        run: |
+          nproc; free -g | sed -n 2p
+          time bash scorecard/start_model.sh
+
       - name: Ask the model a test question
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: python -m scorecard.agent --probe
-
-      # The same question through GitHub's own action, to compare.
-      - name: Ask through the official action
-        id: official
-        if: always()
-        continue-on-error: true
-        uses: actions/ai-inference@v1
-        with:
-          prompt: 'Reply with exactly this JSON: {"ready": true}'
-
-      - name: Show what the official action returned
-        if: always()
-        env:
-          REPLY: ${{ steps.official.outputs.response }}
-        run: |
-          echo "outcome: ${{ steps.official.outcome }}"
-          echo "reply: ${REPLY:0:300}"
-
-      - name: Raw replies from the service
-        if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          for url in https://models.github.ai/catalog/models https://models.github.ai/inference/chat/completions https://models.inference.ai.azure.com/chat/completions; do
-            echo "== $url"
-            if [[ "$url" == *catalog* ]]; then
-              curl -sS -m 30 -o body.txt -w "status %{http_code}, type %{content_type}, ip %{remote_ip}\n" -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "$url" || true
-            else
-              curl -sS -m 60 -o body.txt -w "status %{http_code}, type %{content_type}, ip %{remote_ip}\n" -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the single word: ok"}],"max_tokens":5}' "$url" || true
-            fi
-            head -c 300 body.txt; echo
-          done
