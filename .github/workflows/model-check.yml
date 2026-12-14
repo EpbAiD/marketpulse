@@ -1,0 +1,28 @@
+name: Design agent check
+
+# Started by hand. Confirms that the free model service GitHub provides can be
+# reached from a workflow in this repository, and lists the models on offer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Ask the model a test question
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scorecard.agent --probe
