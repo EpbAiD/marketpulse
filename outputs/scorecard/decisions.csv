@@ -6,3 +6,7 @@ date,subject,decision,evidence
 2026-12-10,nhits,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31
 2026-12-10,nbeatsx,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31
 2026-12-10,patchtst,start testing 2026-12-10,retrained on data through 2026-12-10; runs beside 2021-12-31
+2026-12-14,protocol,version 2,"adds weekly proposals of new designs for the statistical model, tested beside it under the existing replacement test; no earlier rule changed"
+2026-12-14,design,reject d001,"proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 5, 10, 66, 132 days; the VIX; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only."
+2026-12-14,design,reject d002,"proposed by AI model (qwen2.5:7b); on past data its error was 1.9% higher than the design in use; Uses move sizes over the last 1, 22, 66, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.1)."
+2026-12-14,design,reject d003,"proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 1, 5, 22, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only."

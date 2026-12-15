@@ -1,0 +1,92 @@
+{
+  "adopted": null,
+  "designs": [
+    {
+      "blocks_checked": 0,
+      "id": "d001",
+      "past_ratio": 1.0503,
+      "proposed": "2026-12-14",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Increase model complexity and include market unsettledness.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.01,
+        "train_days": 1260,
+        "vix": true,
+        "vix_change": true,
+        "windows": [
+          5,
+          10,
+          66,
+          132
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d002",
+      "past_ratio": 1.0193,
+      "proposed": "2026-12-14",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Reduce reliance on VIX while incorporating market volatility.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.1,
+        "train_days": null,
+        "vix": false,
+        "vix_change": true,
+        "windows": [
+          1,
+          22,
+          66,
+          252
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d003",
+      "past_ratio": 1.0505,
+      "proposed": "2026-12-14",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Reduced window size for faster response, removed VIX but included VIX change and market unsettledness.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.01,
+        "train_days": 1260,
+        "vix": false,
+        "vix_change": true,
+        "windows": [
+          1,
+          5,
+          22,
+          252
+        ]
+      },
+      "status": "rejected"
+    }
+  ],
+  "sessions": [
+    {
+      "date": "2026-12-14",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-14",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-14",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    }
+  ],
+  "started": "2026-12-14"
+}
