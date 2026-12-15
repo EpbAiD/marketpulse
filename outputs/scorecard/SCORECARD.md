@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-14. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-15. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,14 +8,14 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | **High** | 1.4x usual | -4.0% to +5.3% |
-| Nasdaq Composite | Normal | 1.2x usual | -5.9% to +7.6% |
-| Gold | **High** | 1.4x usual | -4.8% to +7.7% |
-| Silver | **High** | 1.4x usual | -10.7% to +15.0% |
-| Crude oil | Normal | 1.1x usual | -10.1% to +10.9% |
-| Copper | Normal | 1.2x usual | -5.7% to +7.7% |
+| S&P 500 | **High** | 1.5x usual | -4.1% to +5.4% |
+| Nasdaq Composite | **High** | 1.3x usual | -6.0% to +7.7% |
+| Gold | **High** | 1.4x usual | -4.8% to +7.6% |
+| Silver | **High** | 1.4x usual | -11.0% to +15.4% |
+| Crude oil | Normal | 1.1x usual | -10.0% to +10.7% |
+| Copper | Normal | 1.2x usual | -6.0% to +8.1% |
 | US dollar index | Normal | 0.9x usual | -1.4% to +1.5% |
-| 10-year Treasury yield | Normal | 0.9x usual | -0.22 pts to +0.25 pts |
+| 10-year Treasury yield | Normal | 0.9x usual | -0.21 pts to +0.24 pts |
 
 - **Low, Normal, High** compares the size of moves expected with what has been usual for that market over the last five years. High is above 1.25 times usual, Low is below 0.8 times.
 - **High means larger moves in both directions.** It does not mean prices will fall, so it is not a signal to sell.
@@ -24,7 +24,7 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 ## What each level has meant
 
-What followed each level since 2008-01-09, judged only on what was known each day (about 4,753 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,754 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
 
 | Market | After Low | After Normal | After High | Ended higher after a High reading |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 3. Scored so far: 0. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 4. Scored so far: 0. Missed: 0.
 
 Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
 
@@ -86,6 +86,8 @@ Each neural model has a version in use and a retrained version being tested besi
 | NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 0 | no scored days yet |
 | PatchTST (neural) | 2021-12-31 | 2026-12-10 | 0 | no scored days yet |
 
+New designs proposed for the statistical model, and how each is doing, are listed in [DESIGNS.md](DESIGNS.md).
+
 ## Warnings
 
 None.
@@ -96,6 +98,10 @@ Every change of model or method, with the evidence it rested on.
 
 | Date | Subject | Decision | Evidence |
 |---|---|---|---|
+| 2026-12-14 | design | reject d003 | proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 1, 5, 22, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only. |
+| 2026-12-14 | design | reject d002 | proposed by AI model (qwen2.5:7b); on past data its error was 1.9% higher than the design in use; Uses move sizes over the last 1, 22, 66, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.1). |
+| 2026-12-14 | design | reject d001 | proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 5, 10, 66, 132 days; the VIX; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only. |
+| 2026-12-14 | protocol | version 2 | adds weekly proposals of new designs for the statistical model, tested beside it under the existing replacement test; no earlier rule changed |
 | 2026-12-10 | patchtst | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
 | 2026-12-10 | nbeatsx | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
 | 2026-12-10 | nhits | start testing 2026-12-10 | retrained on data through 2026-12-10; runs beside 2021-12-31 |
