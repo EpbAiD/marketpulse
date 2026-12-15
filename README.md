@@ -104,7 +104,7 @@ The limit is not a guarantee. The worst two weeks went well past it in every row
 - Ten-day forecasts made daily overlap, so a year of record holds only about 25 independent periods per market. Differences between methods take months to confirm.
 - It covers US markets and commodities priced in US dollars. The holding figures do not apply to the shares of other countries.
 - Prices come from Yahoo Finance. Futures use the front contract, so a contract roll can show up as a move.
-- GitHub often starts scheduled jobs hours late, so the job is started every hour and does nothing unless a US session has closed since the last report. A forecast that is still not saved before the next session can open is counted as missed.
+- GitHub's own schedule starts jobs hours late, so the daily job keeps its own timer: the run for one close starts a timer for the next, which GitHub holds without using a machine. The hourly schedule is only a backup. A forecast that is still not saved before the next session can open is counted as missed.
 - The designs the AI model can choose from differ little from one another, so most proposals are expected to be dropped. No design has been adopted so far.
 - Ranges are wrong about 2 times in 10 by design.
 - Nothing here is investment advice.

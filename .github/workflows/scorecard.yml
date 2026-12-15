@@ -28,6 +28,10 @@ on:
         description: "Start the next timer now, whatever the time (for testing)"
         type: boolean
         default: false
+      first:
+        description: "The very first timer: use the one-off environment whose wait ends at tonight's close"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,7 +42,7 @@ jobs:
     name: Wait for the next close
     if: inputs.chain == true
     runs-on: ubuntu-latest
-    environment: after-close
+    environment: ${{ inputs.first && 'after-close-first' || 'after-close' }}
     timeout-minutes: 5
     steps:
       - name: Timer finished

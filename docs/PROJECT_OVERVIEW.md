@@ -56,7 +56,7 @@ It does not tell anyone when to buy or sell, and it does not make money. The evi
 
 ## What happens each day
 
-The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's timer runs late by anything from minutes to most of a day, so the job is started every hour. Each start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
+The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's schedule runs late by anything from minutes to most of a day, so the job keeps its own timer. The run that reports on one close starts a run for the next, which GitHub holds for 23 hours 50 minutes without using a machine. That run then waits the last few minutes until the session is final at 21:15 UTC. An hourly schedule stays as a backup and restarts the timer if it is ever lost. Every start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
 
 1. **Test.** Twenty-six unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
 2. **Load prices.** Daily closes from Yahoo Finance, put on the S&P 500's trading calendar. A bar is used only once its session has certainly ended.
@@ -253,7 +253,7 @@ In checks before launch, designs from the fixed list were within a few tenths of
 
 ## Open items and known limits
 
-- **Late starts.** GitHub starts scheduled jobs late. The first two live runs started about 13 hours after their scheduled time and met the deadline with under two hours to spare. The job is now started every hour and does nothing unless there is a new session to report. Whether that brings the report out soon after each close is being watched. A missed day would be counted, not hidden.
+- **Late starts.** GitHub starts scheduled jobs late. The first two live runs started about 13 hours after their scheduled time and met the deadline with under two hours to spare. On 2026-12-14 no scheduled job started at all for more than 16 hours. The job therefore no longer relies on the schedule: each run starts a timer for the next close (see "What happens each day"). The timer was tested with a one-minute wait; its first full day is 2026-12-15. A missed day would be counted, not hidden.
 - **The live record is days old.** Every accuracy figure above comes from the test on past data.
 - **US markets only.** All models were trained and tested on US markets and dollar-priced commodities. The holding figures do not apply to other countries' shares.
 - **Data source.** Yahoo Finance, with front-month futures. A contract roll can appear as a price move.

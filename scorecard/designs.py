@@ -193,7 +193,8 @@ def brief(state: dict, base_errors: pd.DataFrame) -> str:
         "Propose ONE combination of settings that you expect to forecast better. It must differ in at least one "
         "setting from the design under IN USE NOW and from every design under ALREADY TRIED. Reply with one JSON "
         'object that has exactly these keys: "windows", "vix", "vix_change", "market", "ridge", "train_days" and '
-        '"reason" (one short sentence saying why).',
+        '"reason" (one short sentence saying why). Small changes are easier to judge: prefer changing one or two '
+        "settings from the design in use, and use what ALREADY TRIED shows about what did not work.",
     ]) + "\n"
 
 
