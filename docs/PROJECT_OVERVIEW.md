@@ -58,7 +58,7 @@ It does not tell anyone when to buy or sell, and it does not make money. The evi
 
 The job is [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml). GitHub's timer runs late by anything from minutes to most of a day, so the job is started every hour. Each start first checks whether a US session has closed that the report does not cover yet, and stops within seconds if not. When there is one:
 
-1. **Test.** Twenty-five unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
+1. **Test.** Twenty-six unit tests check the scoring arithmetic. If one fails, the job stops before it writes anything.
 2. **Load prices.** Daily closes from Yahoo Finance, put on the S&P 500's trading calendar. A bar is used only once its session has certainly ended.
 3. **Score.** Every saved forecast whose 10 trading days are now over is scored against the prices.
 4. **Review models.** If a block of 10 scored days has completed, the replacement rules are applied.
@@ -175,7 +175,7 @@ Every start, promotion, retirement and switch is written to `decisions.csv` with
 
 Retraining the same model on newer data did not help (see below), so improvement has to come from different designs. That search is automated.
 
-- Once a week, if a testing place is free, a small open AI model is shown a fixed menu of settings and the results of every design tried so far, and asked for one new design.
+- Once a week, if a testing place is free, a small open AI model is shown a fixed menu of settings and the results of every design tried so far, and asked for up to three new designs.
 - A design is screened on past data. If its error is no higher than that of the design in use, it starts forecasting every day beside it. At most two are in testing.
 - It is adopted only under the same block test as any other replacement. Otherwise it is dropped after 120 forecast days.
 - If the model is unavailable or its answer cannot be used, the next design from a fixed list is taken, and the log says so.

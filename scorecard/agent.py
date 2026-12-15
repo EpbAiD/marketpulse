@@ -90,13 +90,12 @@ def settings(answer: dict) -> str:
     return json.dumps(picked, sort_keys=True)
 
 
-def propose(brief_path: str, out_path: str, tried_path: str | None = None, attempts: int = 3) -> int:
-    """Ask the model the question in `brief_path` and save whatever came back.
+def propose(brief_path: str, out_path: str, tried_path: str | None = None, want: int = 3, attempts: int = 6) -> int:
+    """Ask the model the question in `brief_path` until it has given `want` different designs.
 
     A small model often hands back a design it was just shown, so an answer
-    that repeats one is sent back with a note, up to `attempts` times in all.
-    Never fails: with no usable answer the next job takes a design from the
-    fixed list instead.
+    that repeats one is sent back with a note. Never fails: with no usable
+    answer the next job takes a design from the fixed list instead.
     """
     with open(brief_path) as f:
         brief = f.read()
@@ -104,20 +103,26 @@ def propose(brief_path: str, out_path: str, tried_path: str | None = None, attem
     if tried_path and os.path.exists(tried_path):
         with open(tried_path) as f:
             tried = {settings(spec) for spec in json.load(f)}
-    question, answer, model = brief, None, ""
+    answers, model, note = [], "", ""
     for attempt in range(1, attempts + 1):
-        answer, model = ask(SYSTEM, question)
+        answer, model = ask(SYSTEM, brief + note)
         print(f"Attempt {attempt}. Model: {model or 'none'}. Answer: {answer}", flush=True)
         if not model:
             break
         if answer is None:
             continue
-        if settings(answer) not in tried:
+        if settings(answer) in tried:
+            note = ("\nYour last answer repeated a design that is in use or already proposed:\n" + settings(answer)
+                    + "\nChange at least one setting and answer again.\n")
+            continue
+        answers.append(answer)
+        tried.add(settings(answer))
+        if len(answers) >= want:
             break
-        question = (brief + "\nYour last answer repeated a design that is in use or already tried:\n"
-                    + settings(answer) + "\nChange at least one setting and answer again.\n")
+        note = ("\nAlready proposed in this session, so do not repeat them:\n"
+                + "\n".join(settings(a) for a in answers) + "\nPropose a different one.\n")
     with open(out_path, "w") as f:
-        json.dump({"answer": answer, "model": model}, f)
+        json.dump({"answers": answers, "model": model}, f)
     return 0
 
 

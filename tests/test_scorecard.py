@@ -355,15 +355,16 @@ def test_a_start_just_before_the_close_waits_for_it():
     assert data.last_final_session(final - timedelta(seconds=1)) == monday.date() - timedelta(days=1)
 
 
-def test_an_answer_that_repeats_a_design_is_sent_back(tmp_path, monkeypatch):
+def test_the_model_is_asked_until_it_gives_different_designs(tmp_path, monkeypatch):
     import json
 
     from scorecard import agent, linear
 
     assert agent.settings({"windows": [66, 1, 5, 22, 10], "vix": True, "vix_change": False, "market": False,
                            "ridge": 0, "train_days": None, "reason": "x"}) == agent.settings(linear.DEFAULT)
-    fresh = dict(linear.DEFAULT, vix_change=True, reason="new")
-    replies = [dict(linear.DEFAULT, reason="same"), None, fresh]
+    first = dict(linear.DEFAULT, vix_change=True, reason="a")
+    second = dict(linear.DEFAULT, market=True, reason="b")
+    replies = [dict(linear.DEFAULT, reason="same"), None, first, dict(first, reason="again"), second]
     questions = []
 
     def fake_ask(system, question):
@@ -373,6 +374,19 @@ def test_an_answer_that_repeats_a_design_is_sent_back(tmp_path, monkeypatch):
     monkeypatch.setattr(agent, "ask", fake_ask)
     (tmp_path / "brief.txt").write_text("the question\n")
     (tmp_path / "tried.json").write_text(json.dumps([linear.DEFAULT]))
-    agent.propose(str(tmp_path / "brief.txt"), str(tmp_path / "out.json"), str(tmp_path / "tried.json"))
-    assert json.loads((tmp_path / "out.json").read_text()) == {"answer": fresh, "model": "small-model"}
-    assert len(questions) == 3 and "repeated a design" in questions[1] and questions[0] == "the question\n"
+    agent.propose(str(tmp_path / "brief.txt"), str(tmp_path / "out.json"), str(tmp_path / "tried.json"), want=2)
+    assert json.loads((tmp_path / "out.json").read_text()) == {"answers": [first, second], "model": "small-model"}
+    assert len(questions) == 5 and questions[0] == "the question\n"
+    assert "repeated a design" in questions[1] and "Already proposed in this session" in questions[3]
+
+
+def test_unusable_answers_are_noted_without_using_up_the_fixed_list(tmp_path, monkeypatch):
+    from scorecard import designs
+
+    monkeypatch.setattr(C, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(C, "BACKTEST_TRAINED_THROUGH", "2018-06-01")
+    prices, vix = market(n=1100)
+    feat, outs, cal = designs.context(market=(prices, vix, {}))
+    state = designs.load()
+    assert designs.register(state, {"windows": [3]}, "m", feat, outs, cal, "2019-03-01", fallback=False) is None
+    assert state["designs"] == [] and "off the menu" in state["sessions"][-1]["outcome"]

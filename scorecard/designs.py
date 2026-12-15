@@ -30,6 +30,7 @@ RECORD = "design_forecasts.csv"   # append-only, like the main record
 REPORT = "DESIGNS.md"
 RECORD_COLS = ["asof_date", "made_at_utc", "design", "asset", "log_vol"]
 MAX_ANSWER_BYTES = 20_000
+MAX_ANSWERS = 3                   # proposals taken from the model in one weekly session
 
 # Used when the AI model is unavailable or its answer cannot be used: the
 # first design here that has not been tried yet. Each is DEFAULT with the
@@ -222,8 +223,12 @@ def _from_list(state: dict) -> tuple[dict | None, str]:
 
 
 def register(state: dict, answer, model: str, feat: pd.DataFrame, outs: pd.DataFrame, cal: pd.DataFrame,
-             today: str) -> dict | None:
-    """Turn one proposal into a design in testing, or a logged rejection."""
+             today: str, fallback: bool = True) -> dict | None:
+    """Turn one proposal into a design in testing, or a logged rejection.
+
+    With `fallback`, an answer that cannot be used is replaced by the next
+    design from the fixed list; without it, the answer is only noted.
+    """
     ensure_started(state, today)
     if len(testing(state)) >= SLOTS:
         print("Both testing places are taken; nothing to do.", file=sys.stderr)
@@ -231,7 +236,7 @@ def register(state: dict, answer, model: str, feat: pd.DataFrame, outs: pd.DataF
     spec, reason, problem = _from_model(answer, state)
     proposer = f"AI model ({clean_text(model, 40)})" if spec else "fixed list"
     session = {"date": today, "model": clean_text(model, 40), "outcome": problem or "answer used"}
-    if spec is None:
+    if spec is None and fallback:
         spec, reason = _from_list(state)
         session["outcome"] += "; next design from the fixed list used" if spec else "; fixed list exhausted"
     state.setdefault("sessions", []).append(session)
@@ -402,18 +407,26 @@ def main(argv: list[str]) -> int:
             Path(argv[2]).with_name("tried.json").write_text(json.dumps(seen))
         _tell_workflow("due", "true" if due else "false")
     elif command == "register" and len(argv) > 2:
-        answer, model = None, ""
+        answers, model = [], ""
         try:
             raw = Path(argv[2]).read_bytes()[:MAX_ANSWER_BYTES]
             proposal = json.loads(raw.decode(errors="replace"))
-            answer, model = proposal.get("answer"), str(proposal.get("model", ""))
+            answers, model = list(proposal.get("answers") or [])[:MAX_ANSWERS], str(proposal.get("model", ""))
         except Exception as exc:
-            print(f"The model's answer could not be read ({type(exc).__name__}).", file=sys.stderr)
+            print(f"The model's answers could not be read ({type(exc).__name__}).", file=sys.stderr)
         state = load()
         feat, outs, cal = context()
         today = cal["date"].max().strftime("%Y-%m-%d")
-        entry = register(state, answer, model, feat, outs, cal, today)
-        print(json.dumps(entry, indent=2) if entry else "No design was registered.")
+        # Each answer is screened in turn until the testing places are full. The
+        # fixed list is used once, and only if no answer from the model could be used.
+        entries = [register(state, answer, model, feat, outs, cal, today, fallback=False) for answer in answers]
+        if not any(entries):
+            entries.append(register(state, None, model, feat, outs, cal, today))
+        for entry in entries:
+            if entry:
+                print(f"{entry['id']}: {entry['status']} ({_past(entry)} on past data), proposed by {entry['proposer']}")
+        if not any(entries):
+            print("No design was registered.")
         state = load()
         _path(REPORT).write_text(report(state, compare(state, read_record(), cal, outs), today))
     else:
