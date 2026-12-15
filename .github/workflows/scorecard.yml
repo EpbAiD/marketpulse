@@ -4,8 +4,12 @@ name: Range Scorecard
 # 10 trading days are over, and reviews the models. The commit this job makes
 # is the proof a forecast existed before its outcome.
 #
-# GitHub starts scheduled jobs late, by anything from minutes to most of a
-# day. So the job is started every hour, and the first step ends it within
+# Timing. GitHub starts scheduled jobs late, by anything from minutes to most
+# of a day, so the schedule below is only a backup. The run that reports on
+# one close starts a timer for the next: a run whose first job sits in the
+# "after-close" environment, which holds it for 23 hours 50 minutes without
+# using a machine. It then waits the last few minutes for the session to be
+# final (21:15 UTC) and runs. Every start, whatever began it, ends within
 # seconds unless a US session has closed that the report does not cover yet.
 on:
   schedule:
@@ -16,17 +20,34 @@ on:
         description: "Run everything in a scratch folder and commit nothing"
         type: boolean
         default: false
+      chain:
+        description: "Timer run: wait in the after-close environment, then check for work"
+        type: boolean
+        default: false
+      force_next:
+        description: "Start the next timer now, whatever the time (for testing)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-
-concurrency:
-  group: scorecard
-  cancel-in-progress: false
+  actions: write        # the last job starts the timer for the next close
 
 jobs:
+  timer:
+    name: Wait for the next close
+    if: inputs.chain == true
+    runs-on: ubuntu-latest
+    environment: after-close
+    timeout-minutes: 5
+    steps:
+      - name: Timer finished
+        run: date -u
+
   check:
     name: Is there a finished session to report on?
+    needs: timer
+    if: always() && (needs.timer.result == 'success' || needs.timer.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -45,8 +66,10 @@ jobs:
       # minutes, a wrongly skipped one can cost a day of record.
       - name: Check
         id: due
+        env:
+          CHAIN: ${{ inputs.chain }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$CHAIN" != "true" ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"   # a run started by hand always goes ahead
             exit 0
           fi
@@ -56,9 +79,13 @@ jobs:
 
   scorecard:
     needs: check
-    if: needs.check.outputs.due == 'true' || needs.check.outputs.wait != ''
+    if: always() && needs.check.result == 'success' && (needs.check.outputs.due == 'true' || needs.check.outputs.wait != '')
     runs-on: ubuntu-latest
     timeout-minutes: 160
+    # Only one run at a time may write the record.
+    concurrency:
+      group: scorecard-record
+      cancel-in-progress: false
     steps:
       # A start that arrived in the hour before today's session is final
       # waits here, so the report comes out as soon as the prices can be used.
@@ -131,3 +158,31 @@ jobs:
           # main moves during the evening (alert and forecast commits).
           git pull --rebase --autostash origin main
           git push
+
+  # The timer for the next close is started in the evening only, so that it
+  # ends just before a session becomes final. If one is already waiting,
+  # nothing is started. A run on the backup schedule restarts a lost timer.
+  next:
+    name: Start the timer for the next close
+    needs: [check, scorecard]
+    if: always() && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Make sure one timer is waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          FORCE: ${{ inputs.force_next }}
+        run: |
+          waiting=$(gh run list --repo "$REPO" --workflow scorecard.yml --status waiting --limit 20 --json databaseId --jq 'length')
+          hour=$(date -u +%H)
+          echo "Timers waiting: $waiting. Hour (UTC): $hour."
+          if [ "$waiting" != "0" ]; then
+            echo "A timer is already waiting."
+          elif [ "$FORCE" = "true" ] || [ "$hour" -ge 20 ]; then
+            gh workflow run scorecard.yml --repo "$REPO" -f chain=true
+            echo "Started the timer for the next close."
+          else
+            echo "Not the evening; the timer is started after a close."
+          fi
