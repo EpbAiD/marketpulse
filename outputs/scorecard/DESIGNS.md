@@ -1,6 +1,6 @@
 # New designs for the statistical model
 
-Updated after the US close of 2026-12-16. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-17. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 Once a week, if a testing place is free, a small open AI model is asked to propose a new set of settings for the statistical model. It can only choose from a fixed menu. If it is unavailable or its answer cannot be used, the next design from a fixed list is taken. A proposal that is no better than the design in use on past data is turned down. One that passes forecasts every day beside the design in use, and replaces it only if it is reliably more accurate on forecasts saved in advance.
 

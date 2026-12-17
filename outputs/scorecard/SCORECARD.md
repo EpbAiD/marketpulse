@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-16. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-17. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,12 +8,12 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | **High** | 1.4x usual | -3.8% to +5.1% |
-| Nasdaq Composite | Normal | 1.2x usual | -5.8% to +7.4% |
-| Gold | **High** | 1.4x usual | -4.8% to +7.7% |
-| Silver | **High** | 1.4x usual | -10.7% to +15.0% |
-| Crude oil | Normal | 1.2x usual | -10.3% to +11.1% |
-| Copper | Normal | 1.2x usual | -5.9% to +7.9% |
+| S&P 500 | Normal | 1.2x usual | -3.2% to +4.3% |
+| Nasdaq Composite | Normal | 1.1x usual | -5.3% to +6.8% |
+| Gold | **High** | 1.4x usual | -4.9% to +7.8% |
+| Silver | **High** | 1.4x usual | -11.0% to +15.4% |
+| Crude oil | Normal | 1.1x usual | -9.8% to +10.5% |
+| Copper | **High** | 1.3x usual | -6.2% to +8.4% |
 | US dollar index | Normal | 1.0x usual | -1.5% to +1.5% |
 | 10-year Treasury yield | Normal | 0.9x usual | -0.21 pts to +0.24 pts |
 
@@ -24,7 +24,7 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 ## What each level has meant
 
-What followed each level since 2008-01-09, judged only on what was known each day (about 4,755 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,756 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
 
 | Market | After Low | After Normal | After High | Ended higher after a High reading |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 5. Scored so far: 0. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 6. Scored so far: 0. Missed: 0.
 
 Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
 
