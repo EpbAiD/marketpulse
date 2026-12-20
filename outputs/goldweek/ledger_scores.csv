@@ -1,0 +1,7 @@
+week,data_cutoff_utc,checkpoint,actual_close,close_quote_utc,move_from_cutoff_pct,inside50,inside70,inside80,inside90
+2026-12-18,2026-12-14T22:00Z,Mon,3657.65,2026-12-18T22:00Z,-0.191,True,True,True,True
+2026-12-18,2026-12-15T22:00Z,Tue,3657.65,2026-12-18T22:00Z,-1.231,True,True,True,True
+2026-12-18,2026-12-16T22:00Z,Wed,3657.65,2026-12-18T22:00Z,0.029,True,True,True,True
+2026-12-18,2026-12-17T18:00Z,hourly,3657.65,2026-12-18T22:00Z,-1.372,False,True,True,True
+2026-12-18,2026-12-17T22:00Z,Thu,3657.65,2026-12-18T22:00Z,-0.987,False,True,True,True
+2026-12-18,2026-12-18T19:00Z,hourly,3657.65,2026-12-18T22:00Z,0.052,True,True,True,True

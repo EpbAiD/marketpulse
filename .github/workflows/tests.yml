@@ -29,7 +29,11 @@ jobs:
           pip install --quiet -r "$RUNNER_TEMP/light.txt"
 
       - name: Check that the code compiles
-        run: python -m compileall -q scorecard dashboard scripts tests
+        run: python -m compileall -q scorecard goldweek dashboard scripts tests
 
       - name: Check the scoring arithmetic
         run: python -m pytest tests/test_scorecard.py -q
+
+      # No network and no fitted models: synthetic prices only.
+      - name: Check the gold weekly-close forecast
+        run: python -m pytest tests/test_goldweek.py -q

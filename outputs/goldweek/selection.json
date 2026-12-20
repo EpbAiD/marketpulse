@@ -1,0 +1,71 @@
+{
+  "rule": {
+    "min_gain": 0.02,
+    "min_years": 0.6,
+    "tie": 0.01,
+    "split": "2018-01-01"
+  },
+  "score_vs_last_price": {
+    "har_decay": 0.9664,
+    "har_trend_ts": 0.9664,
+    "har_recent5y": 0.9673,
+    "har": 0.9676,
+    "atr_14d": 0.9708,
+    "har_regime": 0.9709,
+    "vol_20d": 0.9714,
+    "har_trend_ols": 0.9721,
+    "har_ridge_centre": 0.9798,
+    "gbm_recency": 0.9896,
+    "gbm_quantile": 0.9898,
+    "gbm_no_trajectory": 0.9909,
+    "path_match_dtw": 0.9921,
+    "path_match_har": 0.9934,
+    "path_match": 0.9957,
+    "gbm_raw_returns": 0.997,
+    "hist_median": 0.9988,
+    "hist_mean": 0.9994,
+    "last_price": 1.0,
+    "momentum": 1.0027,
+    "lin_quantile": 1.0366
+  },
+  "coverage_admissible": {
+    "last_price": true,
+    "hist_mean": true,
+    "hist_median": true,
+    "momentum": true,
+    "vol_20d": true,
+    "atr_14d": true,
+    "path_match": true,
+    "har": true,
+    "har_recent5y": true,
+    "har_decay": true,
+    "har_regime": true,
+    "har_trend_ts": true,
+    "har_trend_ols": true,
+    "har_ridge_centre": true,
+    "lin_quantile": true,
+    "path_match_har": true,
+    "path_match_dtw": true,
+    "gbm_no_trajectory": true,
+    "gbm_quantile": true,
+    "gbm_recency": true,
+    "gbm_raw_returns": true
+  },
+  "best_baseline": "atr_14d",
+  "best_candidate": "har",
+  "gain_vs_best_baseline": 0.0033,
+  "years_better": 0.7,
+  "years_tested": 10,
+  "chosen": "atr_14d",
+  "scored_weeks": {
+    "first": "2008-06-27",
+    "last": "2026-12-18",
+    "per_checkpoint": {
+      "Mon": 936,
+      "Tue": 933,
+      "Wed": 928,
+      "Thu": 925
+    }
+  },
+  "in_use": "atr_14d"
+}

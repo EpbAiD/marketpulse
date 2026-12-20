@@ -1,0 +1,575 @@
+{
+  "compared_with": "atr_14d",
+  "candidates": [
+    "atr_events",
+    "har_events",
+    "har_vix",
+    "har_events_vix",
+    "gbm_size"
+  ],
+  "rule": {
+    "rule": {
+      "min_gain": 0.02,
+      "min_years": 0.6,
+      "tie": 0.01,
+      "split": "2018-01-01"
+    },
+    "score_vs_last_price": {
+      "gbm_size": 0.9649,
+      "har_events_vix": 0.9653,
+      "har_events": 0.9661,
+      "har_vix": 0.9666,
+      "atr_events": 0.9672,
+      "har": 0.9676,
+      "atr_14d": 0.9708,
+      "last_price": 1.0
+    },
+    "coverage_admissible": {
+      "last_price": true,
+      "atr_14d": true,
+      "har": true,
+      "atr_events": true,
+      "har_events": true,
+      "har_vix": true,
+      "har_events_vix": true,
+      "gbm_size": true
+    },
+    "best_baseline": "atr_14d",
+    "best_candidate": "atr_events",
+    "gain_vs_best_baseline": 0.0037,
+    "years_better": 0.7,
+    "years_tested": 10,
+    "chosen": "atr_14d"
+  },
+  "calendar": {
+    "jobs": {
+      "dates": 299,
+      "first": "2003-01-10",
+      "last": "2027-12-03"
+    },
+    "cpi": {
+      "dates": 299,
+      "first": "2003-01-16",
+      "last": "2027-12-10"
+    },
+    "fed": {
+      "dates": 200,
+      "first": "2003-01-29",
+      "last": "2027-11-17"
+    }
+  },
+  "scored": {
+    "first": "2008-06-27",
+    "last": "2026-12-18",
+    "forecasts": 3722,
+    "before_split": 1934
+  },
+  "methods": {
+    "atr_14d": {
+      "selection": {
+        "score_vs_last_price": 0.9708,
+        "forecasts": 1934,
+        "cover50": 50.2,
+        "inside50": 971,
+        "width50": 2.15,
+        "cover70": 71.1,
+        "inside70": 1375,
+        "width70": 3.38,
+        "cover80": 80.4,
+        "inside80": 1554,
+        "width80": 4.28,
+        "cover90": 89.5,
+        "inside90": 1730,
+        "width90": 5.5
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9867,
+        "forecasts": 1788,
+        "cover50": 51.8,
+        "inside50": 927,
+        "width50": 1.95,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.99,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.89,
+        "cover90": 89.0,
+        "inside90": 1591,
+        "width90": 5.14
+      }
+    },
+    "atr_events": {
+      "selection": {
+        "score_vs_last_price": 0.9672,
+        "forecasts": 1934,
+        "cover50": 51.9,
+        "inside50": 1004,
+        "width50": 2.21,
+        "cover70": 72.6,
+        "inside70": 1404,
+        "width70": 3.47,
+        "cover80": 82.0,
+        "inside80": 1586,
+        "width80": 4.38,
+        "cover90": 90.9,
+        "inside90": 1758,
+        "width90": 5.6
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9788,
+        "forecasts": 1788,
+        "cover50": 51.7,
+        "inside50": 924,
+        "width50": 1.91,
+        "cover70": 70.6,
+        "inside70": 1262,
+        "width70": 2.95,
+        "cover80": 80.0,
+        "inside80": 1431,
+        "width80": 3.77,
+        "cover90": 89.0,
+        "inside90": 1592,
+        "width90": 4.96
+      }
+    },
+    "gbm_size": {
+      "selection": {
+        "score_vs_last_price": 0.9649,
+        "forecasts": 1934,
+        "cover50": 50.4,
+        "inside50": 974,
+        "width50": 2.16,
+        "cover70": 71.4,
+        "inside70": 1381,
+        "width70": 3.39,
+        "cover80": 80.2,
+        "inside80": 1552,
+        "width80": 4.24,
+        "cover90": 90.2,
+        "inside90": 1745,
+        "width90": 5.55
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9716,
+        "forecasts": 1788,
+        "cover50": 51.7,
+        "inside50": 925,
+        "width50": 1.92,
+        "cover70": 70.6,
+        "inside70": 1262,
+        "width70": 2.95,
+        "cover80": 80.2,
+        "inside80": 1434,
+        "width80": 3.77,
+        "cover90": 89.1,
+        "inside90": 1593,
+        "width90": 4.99
+      }
+    },
+    "har": {
+      "selection": {
+        "score_vs_last_price": 0.9676,
+        "forecasts": 1934,
+        "cover50": 51.2,
+        "inside50": 990,
+        "width50": 2.17,
+        "cover70": 72.3,
+        "inside70": 1399,
+        "width70": 3.43,
+        "cover80": 81.0,
+        "inside80": 1567,
+        "width80": 4.32,
+        "cover90": 90.4,
+        "inside90": 1748,
+        "width90": 5.67
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9715,
+        "forecasts": 1788,
+        "cover50": 51.2,
+        "inside50": 916,
+        "width50": 1.91,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.94,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.77,
+        "cover90": 89.3,
+        "inside90": 1597,
+        "width90": 5.05
+      }
+    },
+    "har_events": {
+      "selection": {
+        "score_vs_last_price": 0.9661,
+        "forecasts": 1934,
+        "cover50": 51.2,
+        "inside50": 990,
+        "width50": 2.16,
+        "cover70": 72.0,
+        "inside70": 1392,
+        "width70": 3.42,
+        "cover80": 81.2,
+        "inside80": 1570,
+        "width80": 4.32,
+        "cover90": 90.5,
+        "inside90": 1750,
+        "width90": 5.66
+      },
+      "holdout": {
+        "score_vs_last_price": 0.971,
+        "forecasts": 1788,
+        "cover50": 51.0,
+        "inside50": 911,
+        "width50": 1.91,
+        "cover70": 70.1,
+        "inside70": 1253,
+        "width70": 2.93,
+        "cover80": 80.2,
+        "inside80": 1434,
+        "width80": 3.74,
+        "cover90": 89.1,
+        "inside90": 1593,
+        "width90": 5.03
+      }
+    },
+    "har_events_vix": {
+      "selection": {
+        "score_vs_last_price": 0.9653,
+        "forecasts": 1934,
+        "cover50": 50.7,
+        "inside50": 980,
+        "width50": 2.16,
+        "cover70": 71.8,
+        "inside70": 1389,
+        "width70": 3.41,
+        "cover80": 80.9,
+        "inside80": 1564,
+        "width80": 4.3,
+        "cover90": 90.4,
+        "inside90": 1749,
+        "width90": 5.65
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9707,
+        "forecasts": 1788,
+        "cover50": 50.9,
+        "inside50": 910,
+        "width50": 1.9,
+        "cover70": 70.2,
+        "inside70": 1255,
+        "width70": 2.92,
+        "cover80": 80.1,
+        "inside80": 1433,
+        "width80": 3.74,
+        "cover90": 89.1,
+        "inside90": 1593,
+        "width90": 5.01
+      }
+    },
+    "har_vix": {
+      "selection": {
+        "score_vs_last_price": 0.9666,
+        "forecasts": 1934,
+        "cover50": 50.6,
+        "inside50": 979,
+        "width50": 2.16,
+        "cover70": 71.7,
+        "inside70": 1387,
+        "width70": 3.41,
+        "cover80": 80.9,
+        "inside80": 1564,
+        "width80": 4.31,
+        "cover90": 90.1,
+        "inside90": 1742,
+        "width90": 5.63
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9711,
+        "forecasts": 1788,
+        "cover50": 51.3,
+        "inside50": 918,
+        "width50": 1.9,
+        "cover70": 70.4,
+        "inside70": 1259,
+        "width70": 2.92,
+        "cover80": 80.0,
+        "inside80": 1431,
+        "width80": 3.74,
+        "cover90": 89.1,
+        "inside90": 1594,
+        "width90": 5.02
+      }
+    },
+    "last_price": {
+      "selection": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 1934,
+        "cover50": 55.5,
+        "inside50": 1074,
+        "width50": 2.2,
+        "cover70": 75.9,
+        "inside70": 1468,
+        "width70": 3.52,
+        "cover80": 84.4,
+        "inside80": 1632,
+        "width80": 4.5,
+        "cover90": 91.9,
+        "inside90": 1777,
+        "width90": 6.13
+      },
+      "holdout": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 1788,
+        "cover50": 54.1,
+        "inside50": 968,
+        "width50": 1.86,
+        "cover70": 72.9,
+        "inside70": 1303,
+        "width70": 3.01,
+        "cover80": 81.9,
+        "inside80": 1464,
+        "width80": 3.86,
+        "cover90": 91.3,
+        "inside90": 1633,
+        "width90": 5.43
+      }
+    }
+  },
+  "candidates_detail": {
+    "har": {
+      "selection": {
+        "gain": 0.0033,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0153,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "atr_events": {
+      "selection": {
+        "gain": 0.0037,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0079,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "har_events": {
+      "selection": {
+        "gain": 0.0048,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0159,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "har_vix": {
+      "selection": {
+        "gain": 0.0042,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0158,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "har_events_vix": {
+      "selection": {
+        "gain": 0.0056,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0162,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "gbm_size": {
+      "selection": {
+        "gain": 0.0061,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0153,
+        "years_ahead": 8,
+        "years": 9
+      }
+    }
+  },
+  "vs_method_in_use_by_checkpoint": {
+    "atr_14d": {
+      "selection": {
+        "Mon": 1.0,
+        "Tue": 1.0,
+        "Wed": 1.0,
+        "Thu": 1.0
+      },
+      "holdout": {
+        "Mon": 1.0,
+        "Tue": 1.0,
+        "Wed": 1.0,
+        "Thu": 1.0
+      }
+    },
+    "atr_events": {
+      "selection": {
+        "Mon": 0.9946,
+        "Tue": 0.9954,
+        "Wed": 1.0005,
+        "Thu": 0.9948
+      },
+      "holdout": {
+        "Mon": 0.9909,
+        "Tue": 0.992,
+        "Wed": 0.9915,
+        "Thu": 0.9939
+      }
+    },
+    "gbm_size": {
+      "selection": {
+        "Mon": 0.9916,
+        "Tue": 0.9926,
+        "Wed": 0.9915,
+        "Thu": 0.9999
+      },
+      "holdout": {
+        "Mon": 0.9788,
+        "Tue": 0.9843,
+        "Wed": 0.9874,
+        "Thu": 0.9884
+      }
+    },
+    "har": {
+      "selection": {
+        "Mon": 0.9919,
+        "Tue": 0.9933,
+        "Wed": 0.9969,
+        "Thu": 1.0047
+      },
+      "holdout": {
+        "Mon": 0.9794,
+        "Tue": 0.9841,
+        "Wed": 0.9843,
+        "Thu": 0.991
+      }
+    },
+    "har_events": {
+      "selection": {
+        "Mon": 0.991,
+        "Tue": 0.9913,
+        "Wed": 0.9963,
+        "Thu": 1.0023
+      },
+      "holdout": {
+        "Mon": 0.9798,
+        "Tue": 0.9824,
+        "Wed": 0.9834,
+        "Thu": 0.9909
+      }
+    },
+    "har_events_vix": {
+      "selection": {
+        "Mon": 0.9917,
+        "Tue": 0.9915,
+        "Wed": 0.9933,
+        "Thu": 1.0011
+      },
+      "holdout": {
+        "Mon": 0.9791,
+        "Tue": 0.9823,
+        "Wed": 0.9829,
+        "Thu": 0.9912
+      }
+    },
+    "har_vix": {
+      "selection": {
+        "Mon": 0.9922,
+        "Tue": 0.9936,
+        "Wed": 0.9934,
+        "Thu": 1.0039
+      },
+      "holdout": {
+        "Mon": 0.9786,
+        "Tue": 0.9836,
+        "Wed": 0.9838,
+        "Thu": 0.9911
+      }
+    },
+    "last_price": {
+      "selection": {
+        "Mon": 1.0188,
+        "Tue": 1.0267,
+        "Wed": 1.0477,
+        "Thu": 1.0277
+      },
+      "holdout": {
+        "Mon": 1.0098,
+        "Tue": 1.0141,
+        "Wed": 1.0024,
+        "Thu": 1.0281
+      }
+    }
+  },
+  "event_effects_pct": {
+    "Mon": {
+      "jobs": 8.4,
+      "cpi": 4.4,
+      "fed": 12.3,
+      "weeks_with": {
+        "jobs": 257,
+        "cpi": 265,
+        "fed": 180
+      },
+      "weeks": 1144
+    },
+    "Tue": {
+      "jobs": 9.2,
+      "cpi": 6.0,
+      "fed": 16.9,
+      "weeks_with": {
+        "jobs": 253,
+        "cpi": 213,
+        "fed": 152
+      },
+      "weeks": 1141
+    },
+    "Wed": {
+      "jobs": 12.8,
+      "cpi": 2.0,
+      "fed": 17.0,
+      "weeks_with": {
+        "jobs": 253,
+        "cpi": 113,
+        "fed": 8
+      },
+      "weeks": 1136
+    },
+    "Thu": {
+      "jobs": 23.9,
+      "cpi": -2.9,
+      "fed": 0.0,
+      "weeks_with": {
+        "jobs": 245,
+        "cpi": 53,
+        "fed": 0
+      },
+      "weeks": 1133
+    }
+  }
+}

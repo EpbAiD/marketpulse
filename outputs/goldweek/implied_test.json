@@ -1,0 +1,323 @@
+{
+  "data": {
+    "source": "Cboe GVZ daily history",
+    "first": "2009-09-18",
+    "last": "2026-12-18"
+  },
+  "scored": {
+    "first": "2013-10-04",
+    "last": "2026-12-18",
+    "forecasts": 2630,
+    "before_split": 842
+  },
+  "compared_with": "atr_14d",
+  "rule": {
+    "rule": {
+      "min_gain": 0.02,
+      "min_years": 0.6,
+      "tie": 0.01,
+      "split": "2018-01-01"
+    },
+    "score_vs_last_price": {
+      "gvz_sameday": 0.9564,
+      "gvz": 0.9574,
+      "atr_gvz": 0.9612,
+      "har_gvz": 0.9613,
+      "har": 0.9646,
+      "vol_20d": 0.9654,
+      "atr_14d": 0.967,
+      "last_price": 1.0
+    },
+    "coverage_admissible": {
+      "last_price": true,
+      "vol_20d": true,
+      "atr_14d": true,
+      "har": true,
+      "gvz": true,
+      "atr_gvz": true,
+      "har_gvz": true,
+      "gvz_sameday": true
+    },
+    "best_baseline": "atr_14d",
+    "best_candidate": "gvz",
+    "gain_vs_best_baseline": 0.0099,
+    "years_better": 0.8,
+    "years_tested": 5,
+    "chosen": "atr_14d"
+  },
+  "methods": {
+    "atr_14d": {
+      "selection": {
+        "score_vs_last_price": 0.967,
+        "forecasts": 842,
+        "cover50": 50.6,
+        "inside50": 426,
+        "width50": 1.76,
+        "cover70": 71.0,
+        "inside70": 598,
+        "width70": 2.74,
+        "cover80": 81.5,
+        "inside80": 686,
+        "width80": 3.51,
+        "cover90": 90.1,
+        "inside90": 759,
+        "width90": 4.51
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9867,
+        "forecasts": 1788,
+        "cover50": 51.8,
+        "inside50": 927,
+        "width50": 1.95,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.99,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.89,
+        "cover90": 89.0,
+        "inside90": 1591,
+        "width90": 5.14
+      }
+    },
+    "atr_gvz": {
+      "selection": {
+        "score_vs_last_price": 0.9612,
+        "forecasts": 842,
+        "cover50": 48.5,
+        "inside50": 408,
+        "width50": 1.65,
+        "cover70": 70.4,
+        "inside70": 593,
+        "width70": 2.66,
+        "cover80": 80.2,
+        "inside80": 675,
+        "width80": 3.38,
+        "cover90": 90.5,
+        "inside90": 762,
+        "width90": 4.46
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9731,
+        "forecasts": 1788,
+        "cover50": 50.1,
+        "inside50": 895,
+        "width50": 1.85,
+        "cover70": 68.6,
+        "inside70": 1227,
+        "width70": 2.86,
+        "cover80": 78.8,
+        "inside80": 1409,
+        "width80": 3.65,
+        "cover90": 89.3,
+        "inside90": 1596,
+        "width90": 4.93
+      }
+    },
+    "gvz": {
+      "selection": {
+        "score_vs_last_price": 0.9574,
+        "forecasts": 842,
+        "cover50": 48.3,
+        "inside50": 407,
+        "width50": 1.63,
+        "cover70": 69.1,
+        "inside70": 582,
+        "width70": 2.62,
+        "cover80": 79.2,
+        "inside80": 667,
+        "width80": 3.27,
+        "cover90": 90.0,
+        "inside90": 758,
+        "width90": 4.32
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9677,
+        "forecasts": 1788,
+        "cover50": 49.3,
+        "inside50": 882,
+        "width50": 1.81,
+        "cover70": 68.3,
+        "inside70": 1221,
+        "width70": 2.8,
+        "cover80": 78.2,
+        "inside80": 1399,
+        "width80": 3.52,
+        "cover90": 88.4,
+        "inside90": 1580,
+        "width90": 4.71
+      }
+    },
+    "gvz_sameday": {
+      "selection": {
+        "score_vs_last_price": 0.9564,
+        "forecasts": 842,
+        "cover50": 48.2,
+        "inside50": 406,
+        "width50": 1.64,
+        "cover70": 68.8,
+        "inside70": 579,
+        "width70": 2.62,
+        "cover80": 79.2,
+        "inside80": 667,
+        "width80": 3.25,
+        "cover90": 89.7,
+        "inside90": 755,
+        "width90": 4.29
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9664,
+        "forecasts": 1788,
+        "cover50": 49.4,
+        "inside50": 883,
+        "width50": 1.81,
+        "cover70": 68.3,
+        "inside70": 1222,
+        "width70": 2.79,
+        "cover80": 78.2,
+        "inside80": 1399,
+        "width80": 3.52,
+        "cover90": 88.5,
+        "inside90": 1583,
+        "width90": 4.73
+      }
+    },
+    "har": {
+      "selection": {
+        "score_vs_last_price": 0.9646,
+        "forecasts": 842,
+        "cover50": 51.3,
+        "inside50": 432,
+        "width50": 1.78,
+        "cover70": 72.7,
+        "inside70": 612,
+        "width70": 2.8,
+        "cover80": 82.1,
+        "inside80": 691,
+        "width80": 3.56,
+        "cover90": 91.0,
+        "inside90": 766,
+        "width90": 4.68
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9715,
+        "forecasts": 1788,
+        "cover50": 51.2,
+        "inside50": 916,
+        "width50": 1.91,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.94,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.77,
+        "cover90": 89.3,
+        "inside90": 1597,
+        "width90": 5.05
+      }
+    },
+    "har_gvz": {
+      "selection": {
+        "score_vs_last_price": 0.9613,
+        "forecasts": 842,
+        "cover50": 49.2,
+        "inside50": 414,
+        "width50": 1.67,
+        "cover70": 70.7,
+        "inside70": 595,
+        "width70": 2.68,
+        "cover80": 80.4,
+        "inside80": 677,
+        "width80": 3.39,
+        "cover90": 90.4,
+        "inside90": 761,
+        "width90": 4.64
+      },
+      "holdout": {
+        "score_vs_last_price": 0.966,
+        "forecasts": 1788,
+        "cover50": 49.7,
+        "inside50": 889,
+        "width50": 1.85,
+        "cover70": 69.0,
+        "inside70": 1233,
+        "width70": 2.86,
+        "cover80": 79.4,
+        "inside80": 1419,
+        "width80": 3.66,
+        "cover90": 89.5,
+        "inside90": 1600,
+        "width90": 5.01
+      }
+    },
+    "last_price": {
+      "selection": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 842,
+        "cover50": 60.7,
+        "inside50": 511,
+        "width50": 2.13,
+        "cover70": 80.8,
+        "inside70": 680,
+        "width70": 3.39,
+        "cover80": 89.1,
+        "inside80": 750,
+        "width80": 4.3,
+        "cover90": 94.9,
+        "inside90": 799,
+        "width90": 5.9
+      },
+      "holdout": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 1788,
+        "cover50": 54.1,
+        "inside50": 968,
+        "width50": 1.86,
+        "cover70": 72.9,
+        "inside70": 1303,
+        "width70": 3.01,
+        "cover80": 81.9,
+        "inside80": 1464,
+        "width80": 3.86,
+        "cover90": 91.3,
+        "inside90": 1633,
+        "width90": 5.43
+      }
+    },
+    "vol_20d": {
+      "selection": {
+        "score_vs_last_price": 0.9654,
+        "forecasts": 842,
+        "cover50": 50.5,
+        "inside50": 425,
+        "width50": 1.78,
+        "cover70": 71.3,
+        "inside70": 600,
+        "width70": 2.75,
+        "cover80": 80.8,
+        "inside80": 680,
+        "width80": 3.48,
+        "cover90": 91.0,
+        "inside90": 766,
+        "width90": 4.51
+      },
+      "holdout": {
+        "score_vs_last_price": 0.984,
+        "forecasts": 1788,
+        "cover50": 52.4,
+        "inside50": 937,
+        "width50": 1.96,
+        "cover70": 71.1,
+        "inside70": 1271,
+        "width70": 3.0,
+        "cover80": 80.3,
+        "inside80": 1436,
+        "width80": 3.82,
+        "cover90": 89.1,
+        "inside90": 1593,
+        "width90": 5.09
+      }
+    }
+  },
+  "in_use": "atr_14d"
+}

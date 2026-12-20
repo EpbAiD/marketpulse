@@ -1,0 +1,193 @@
+{
+  "method": "atr_14d",
+  "bands": [
+    0.005,
+    0.01,
+    0.02,
+    0.03
+  ],
+  "scored": {
+    "first": "2008-06-27",
+    "last": "2026-12-18"
+  },
+  "all": {
+    "forecasts": 33500,
+    "stated": 53.2,
+    "happened": 54.5
+  },
+  "since_2018": {
+    "forecasts": 16092,
+    "stated": 55.1,
+    "happened": 57.1
+  },
+  "by_stated_probability": [
+    {
+      "bracket": "0-10%",
+      "forecasts": 764,
+      "stated": 7.8,
+      "happened": 11.4,
+      "since_2018": {
+        "forecasts": 243,
+        "stated": 8.2,
+        "happened": 14.8
+      }
+    },
+    {
+      "bracket": "10-20%",
+      "forecasts": 4495,
+      "stated": 15.6,
+      "happened": 18.4,
+      "since_2018": {
+        "forecasts": 1893,
+        "stated": 15.8,
+        "happened": 19.9
+      }
+    },
+    {
+      "bracket": "20-30%",
+      "forecasts": 4287,
+      "stated": 24.7,
+      "happened": 27.0,
+      "since_2018": {
+        "forecasts": 2015,
+        "stated": 24.6,
+        "happened": 29.0
+      }
+    },
+    {
+      "bracket": "30-40%",
+      "forecasts": 3708,
+      "stated": 34.9,
+      "happened": 38.6,
+      "since_2018": {
+        "forecasts": 1725,
+        "stated": 34.8,
+        "happened": 39.2
+      }
+    },
+    {
+      "bracket": "40-50%",
+      "forecasts": 3002,
+      "stated": 44.7,
+      "happened": 48.1,
+      "since_2018": {
+        "forecasts": 1501,
+        "stated": 44.7,
+        "happened": 49.3
+      }
+    },
+    {
+      "bracket": "50-60%",
+      "forecasts": 3080,
+      "stated": 54.9,
+      "happened": 57.6,
+      "since_2018": {
+        "forecasts": 1514,
+        "stated": 54.8,
+        "happened": 56.9
+      }
+    },
+    {
+      "bracket": "60-70%",
+      "forecasts": 2816,
+      "stated": 65.1,
+      "happened": 67.8,
+      "since_2018": {
+        "forecasts": 1326,
+        "stated": 65.1,
+        "happened": 67.9
+      }
+    },
+    {
+      "bracket": "70-80%",
+      "forecasts": 3283,
+      "stated": 75.1,
+      "happened": 74.3,
+      "since_2018": {
+        "forecasts": 1685,
+        "stated": 75.1,
+        "happened": 75.6
+      }
+    },
+    {
+      "bracket": "80-90%",
+      "forecasts": 3264,
+      "stated": 85.0,
+      "happened": 83.0,
+      "since_2018": {
+        "forecasts": 1665,
+        "stated": 85.0,
+        "happened": 82.3
+      }
+    },
+    {
+      "bracket": "90-100%",
+      "forecasts": 4801,
+      "stated": 95.7,
+      "happened": 93.5,
+      "since_2018": {
+        "forecasts": 2525,
+        "stated": 95.6,
+        "happened": 94.0
+      }
+    }
+  ],
+  "by_band": [
+    {
+      "close": "this week",
+      "band_pct": 0.5,
+      "forecasts": 3722,
+      "stated": 31.2,
+      "happened": 31.2
+    },
+    {
+      "close": "this week",
+      "band_pct": 1.0,
+      "forecasts": 3722,
+      "stated": 53.8,
+      "happened": 55.9
+    },
+    {
+      "close": "this week",
+      "band_pct": 2.0,
+      "forecasts": 3722,
+      "stated": 80.1,
+      "happened": 81.2
+    },
+    {
+      "close": "this week",
+      "band_pct": 3.0,
+      "forecasts": 3722,
+      "stated": 91.0,
+      "happened": 92.0
+    },
+    {
+      "close": "next week",
+      "band_pct": 0.5,
+      "forecasts": 4653,
+      "stated": 16.1,
+      "happened": 17.1
+    },
+    {
+      "close": "next week",
+      "band_pct": 1.0,
+      "forecasts": 4653,
+      "stated": 31.1,
+      "happened": 32.6
+    },
+    {
+      "close": "next week",
+      "band_pct": 2.0,
+      "forecasts": 4653,
+      "stated": 56.6,
+      "happened": 58.4
+    },
+    {
+      "close": "next week",
+      "band_pct": 3.0,
+      "forecasts": 4653,
+      "stated": 74.1,
+      "happened": 76.1
+    }
+  ]
+}

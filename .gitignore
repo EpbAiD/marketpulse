@@ -125,3 +125,11 @@ INTERVIEW_PREP*.md
 !outputs/forecasting/inference/*.parquet
 !outputs/scorecard/*.parquet
 !outputs/scorecard/*.csv
+
+# Gold weekly close: the forecast record and the back-test tables.
+# If these are ignored the job cannot commit the record.
+!outputs/goldweek/*.csv
+!outputs/goldweek/*.json
+
+# The calendar of scheduled US releases the gold tests read (built from official pages).
+!goldweek/events.csv

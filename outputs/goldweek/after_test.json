@@ -1,0 +1,1320 @@
+{
+  "compared_with": "atr_14d",
+  "candidates": [
+    "atr_after",
+    "atr_events_after",
+    "har_after",
+    "har_events_after",
+    "pool_size_after"
+  ],
+  "rule": {
+    "rule": {
+      "min_gain": 0.02,
+      "min_years": 0.6,
+      "tie": 0.01,
+      "split": "2018-01-01"
+    },
+    "score_vs_last_price": {
+      "pool_size_after": 0.9619,
+      "pool_size": 0.9627,
+      "har_events_after": 0.9665,
+      "har": 0.9676,
+      "har_after": 0.9676,
+      "atr_events_after": 0.9679,
+      "atr_after": 0.9692,
+      "atr_14d": 0.9708,
+      "last_price": 1.0
+    },
+    "coverage_admissible": {
+      "last_price": true,
+      "atr_14d": true,
+      "har": true,
+      "atr_after": true,
+      "atr_events_after": true,
+      "har_after": true,
+      "har_events_after": true,
+      "pool_size": true,
+      "pool_size_after": true
+    },
+    "best_baseline": "atr_14d",
+    "best_candidate": "atr_after",
+    "gain_vs_best_baseline": 0.0016,
+    "years_better": 0.5,
+    "years_tested": 10,
+    "chosen": "atr_14d"
+  },
+  "min_seen": 20,
+  "scored": {
+    "first": "2008-06-27",
+    "last": "2026-12-18",
+    "forecasts": 3722
+  },
+  "incidents": {
+    "first": "2004-01-01",
+    "last": "2026-12-18",
+    "shock_threshold": 3.0,
+    "kinds": {
+      "jobs": {
+        "name": "US jobs report",
+        "cases": 268,
+        "weeks": 268,
+        "hours_left_median": 8.0,
+        "reaction_median_pct": 0.4,
+        "gap_median_pct": 0.45,
+        "gap_70_pct": 0.79,
+        "gap_90_pct": 1.32,
+        "ordinary_gap_median_pct": 0.36,
+        "ordinary_gap_90_pct": 1.19,
+        "wider_than_ordinary_pct": 11.5,
+        "carried_on_pct": 50.6,
+        "undone_by_close_pct": 26.6,
+        "ordinary_hours": 3898,
+        "first_half": {
+          "cases": 132,
+          "weeks": 132,
+          "hours_left_median": 8.0,
+          "reaction_median_pct": 0.43,
+          "gap_median_pct": 0.52,
+          "gap_70_pct": 0.92,
+          "gap_90_pct": 1.41,
+          "ordinary_gap_median_pct": 0.38,
+          "ordinary_gap_90_pct": 1.33,
+          "wider_than_ordinary_pct": 12.6,
+          "carried_on_pct": 49.6,
+          "undone_by_close_pct": 29.0,
+          "ordinary_hours": 1369
+        },
+        "second_half": {
+          "cases": 136,
+          "weeks": 136,
+          "hours_left_median": 8.0,
+          "reaction_median_pct": 0.36,
+          "gap_median_pct": 0.41,
+          "gap_70_pct": 0.66,
+          "gap_90_pct": 1.27,
+          "ordinary_gap_median_pct": 0.34,
+          "ordinary_gap_90_pct": 1.08,
+          "wider_than_ordinary_pct": 10.2,
+          "carried_on_pct": 51.5,
+          "undone_by_close_pct": 24.3,
+          "ordinary_hours": 2035
+        }
+      },
+      "cpi": {
+        "name": "US inflation report",
+        "cases": 273,
+        "weeks": 273,
+        "hours_left_median": 54.0,
+        "reaction_median_pct": 0.26,
+        "gap_median_pct": 0.78,
+        "gap_70_pct": 1.38,
+        "gap_90_pct": 2.71,
+        "ordinary_gap_median_pct": 0.76,
+        "ordinary_gap_90_pct": 2.54,
+        "wider_than_ordinary_pct": 4.7,
+        "carried_on_pct": 48.7,
+        "undone_by_close_pct": 39.9,
+        "ordinary_hours": 3898,
+        "first_half": {
+          "cases": 132,
+          "weeks": 132,
+          "hours_left_median": 56.0,
+          "reaction_median_pct": 0.23,
+          "gap_median_pct": 0.87,
+          "gap_70_pct": 1.53,
+          "gap_90_pct": 2.85,
+          "ordinary_gap_median_pct": 0.85,
+          "ordinary_gap_90_pct": 2.68,
+          "wider_than_ordinary_pct": 6.9,
+          "carried_on_pct": 50.0,
+          "undone_by_close_pct": 41.7,
+          "ordinary_hours": 1863
+        },
+        "second_half": {
+          "cases": 141,
+          "weeks": 141,
+          "hours_left_median": 54.0,
+          "reaction_median_pct": 0.31,
+          "gap_median_pct": 0.65,
+          "gap_70_pct": 1.34,
+          "gap_90_pct": 2.27,
+          "ordinary_gap_median_pct": 0.68,
+          "ordinary_gap_90_pct": 2.27,
+          "wider_than_ordinary_pct": 2.2,
+          "carried_on_pct": 47.5,
+          "undone_by_close_pct": 38.3,
+          "ordinary_hours": 2035
+        }
+      },
+      "fed": {
+        "name": "Fed decision",
+        "cases": 182,
+        "weeks": 182,
+        "hours_left_median": 48.0,
+        "reaction_median_pct": 0.41,
+        "gap_median_pct": 1.08,
+        "gap_70_pct": 1.76,
+        "gap_90_pct": 3.38,
+        "ordinary_gap_median_pct": 0.89,
+        "ordinary_gap_90_pct": 2.57,
+        "wider_than_ordinary_pct": 28.5,
+        "carried_on_pct": 55.5,
+        "undone_by_close_pct": 30.8,
+        "ordinary_hours": 3318,
+        "first_half": {
+          "cases": 88,
+          "weeks": 88,
+          "hours_left_median": 50.0,
+          "reaction_median_pct": 0.37,
+          "gap_median_pct": 1.56,
+          "gap_70_pct": 2.23,
+          "gap_90_pct": 3.5,
+          "ordinary_gap_median_pct": 1.09,
+          "ordinary_gap_90_pct": 2.84,
+          "wider_than_ordinary_pct": 34.3,
+          "carried_on_pct": 55.7,
+          "undone_by_close_pct": 35.2,
+          "ordinary_hours": 1601
+        },
+        "second_half": {
+          "cases": 94,
+          "weeks": 94,
+          "hours_left_median": 48.0,
+          "reaction_median_pct": 0.46,
+          "gap_median_pct": 0.83,
+          "gap_70_pct": 1.48,
+          "gap_90_pct": 2.51,
+          "ordinary_gap_median_pct": 0.78,
+          "ordinary_gap_90_pct": 2.19,
+          "wider_than_ordinary_pct": 23.5,
+          "carried_on_pct": 55.3,
+          "undone_by_close_pct": 26.6,
+          "ordinary_hours": 1107
+        }
+      },
+      "shock": {
+        "name": "Sudden large move, no scheduled release",
+        "cases": 2371,
+        "weeks": 936,
+        "hours_left_median": 52.0,
+        "reaction_median_pct": 0.75,
+        "gap_median_pct": 0.88,
+        "gap_70_pct": 1.59,
+        "gap_90_pct": 3.22,
+        "ordinary_gap_median_pct": 0.77,
+        "ordinary_gap_90_pct": 2.65,
+        "wider_than_ordinary_pct": 21.5,
+        "carried_on_pct": 50.2,
+        "undone_by_close_pct": 27.1,
+        "ordinary_hours": 130879,
+        "first_half": {
+          "cases": 1220,
+          "weeks": 467,
+          "hours_left_median": 53.0,
+          "reaction_median_pct": 0.82,
+          "gap_median_pct": 0.99,
+          "gap_70_pct": 1.64,
+          "gap_90_pct": 3.25,
+          "ordinary_gap_median_pct": 0.89,
+          "ordinary_gap_90_pct": 2.91,
+          "wider_than_ordinary_pct": 13.4,
+          "carried_on_pct": 51.6,
+          "undone_by_close_pct": 26.1,
+          "ordinary_hours": 60008
+        },
+        "second_half": {
+          "cases": 1151,
+          "weeks": 470,
+          "hours_left_median": 52.0,
+          "reaction_median_pct": 0.68,
+          "gap_median_pct": 0.8,
+          "gap_70_pct": 1.52,
+          "gap_90_pct": 3.2,
+          "ordinary_gap_median_pct": 0.68,
+          "ordinary_gap_90_pct": 2.37,
+          "wider_than_ordinary_pct": 29.6,
+          "carried_on_pct": 48.8,
+          "undone_by_close_pct": 28.1,
+          "ordinary_hours": 63803
+        }
+      }
+    }
+  },
+  "size_after_event_pct": {
+    "Mon": {},
+    "Tue": {
+      "cpi": {
+        "larger_pct": 0.2,
+        "weeks": 52
+      },
+      "fed": {
+        "larger_pct": 16.9,
+        "weeks": 28
+      }
+    },
+    "Wed": {
+      "cpi": {
+        "larger_pct": 0.4,
+        "weeks": 152
+      },
+      "fed": {
+        "larger_pct": 10.8,
+        "weeks": 172
+      }
+    },
+    "Thu": {
+      "cpi": {
+        "larger_pct": -3.3,
+        "weeks": 212
+      },
+      "fed": {
+        "larger_pct": 4.5,
+        "weeks": 180
+      }
+    }
+  },
+  "methods": {
+    "atr_14d": {
+      "selection": {
+        "score_vs_last_price": 0.9708,
+        "forecasts": 1934,
+        "cover50": 50.2,
+        "inside50": 971,
+        "width50": 2.15,
+        "cover70": 71.1,
+        "inside70": 1375,
+        "width70": 3.38,
+        "cover80": 80.4,
+        "inside80": 1554,
+        "width80": 4.28,
+        "cover90": 89.5,
+        "inside90": 1730,
+        "width90": 5.5
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9867,
+        "forecasts": 1788,
+        "cover50": 51.8,
+        "inside50": 927,
+        "width50": 1.95,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.99,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.89,
+        "cover90": 89.0,
+        "inside90": 1591,
+        "width90": 5.14
+      }
+    },
+    "atr_after": {
+      "selection": {
+        "score_vs_last_price": 0.9692,
+        "forecasts": 1934,
+        "cover50": 51.7,
+        "inside50": 1000,
+        "width50": 2.21,
+        "cover70": 72.4,
+        "inside70": 1401,
+        "width70": 3.46,
+        "cover80": 81.7,
+        "inside80": 1580,
+        "width80": 4.37,
+        "cover90": 90.7,
+        "inside90": 1754,
+        "width90": 5.56
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9796,
+        "forecasts": 1788,
+        "cover50": 52.2,
+        "inside50": 933,
+        "width50": 1.9,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.94,
+        "cover80": 79.8,
+        "inside80": 1426,
+        "width80": 3.78,
+        "cover90": 88.8,
+        "inside90": 1587,
+        "width90": 4.97
+      }
+    },
+    "atr_events_after": {
+      "selection": {
+        "score_vs_last_price": 0.9679,
+        "forecasts": 1934,
+        "cover50": 51.8,
+        "inside50": 1001,
+        "width50": 2.21,
+        "cover70": 72.5,
+        "inside70": 1403,
+        "width70": 3.47,
+        "cover80": 82.1,
+        "inside80": 1587,
+        "width80": 4.38,
+        "cover90": 90.9,
+        "inside90": 1758,
+        "width90": 5.61
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9783,
+        "forecasts": 1788,
+        "cover50": 51.7,
+        "inside50": 925,
+        "width50": 1.91,
+        "cover70": 70.7,
+        "inside70": 1264,
+        "width70": 2.94,
+        "cover80": 80.1,
+        "inside80": 1433,
+        "width80": 3.76,
+        "cover90": 88.9,
+        "inside90": 1590,
+        "width90": 4.97
+      }
+    },
+    "har": {
+      "selection": {
+        "score_vs_last_price": 0.9676,
+        "forecasts": 1934,
+        "cover50": 51.2,
+        "inside50": 990,
+        "width50": 2.17,
+        "cover70": 72.3,
+        "inside70": 1399,
+        "width70": 3.43,
+        "cover80": 81.0,
+        "inside80": 1567,
+        "width80": 4.32,
+        "cover90": 90.4,
+        "inside90": 1748,
+        "width90": 5.67
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9715,
+        "forecasts": 1788,
+        "cover50": 51.2,
+        "inside50": 916,
+        "width50": 1.91,
+        "cover70": 70.5,
+        "inside70": 1260,
+        "width70": 2.94,
+        "cover80": 79.9,
+        "inside80": 1429,
+        "width80": 3.77,
+        "cover90": 89.3,
+        "inside90": 1597,
+        "width90": 5.05
+      }
+    },
+    "har_after": {
+      "selection": {
+        "score_vs_last_price": 0.9676,
+        "forecasts": 1934,
+        "cover50": 51.2,
+        "inside50": 990,
+        "width50": 2.17,
+        "cover70": 72.4,
+        "inside70": 1401,
+        "width70": 3.43,
+        "cover80": 81.2,
+        "inside80": 1570,
+        "width80": 4.32,
+        "cover90": 90.2,
+        "inside90": 1745,
+        "width90": 5.67
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9715,
+        "forecasts": 1788,
+        "cover50": 51.3,
+        "inside50": 917,
+        "width50": 1.91,
+        "cover70": 70.5,
+        "inside70": 1261,
+        "width70": 2.94,
+        "cover80": 80.0,
+        "inside80": 1430,
+        "width80": 3.76,
+        "cover90": 89.2,
+        "inside90": 1595,
+        "width90": 5.05
+      }
+    },
+    "har_events_after": {
+      "selection": {
+        "score_vs_last_price": 0.9665,
+        "forecasts": 1934,
+        "cover50": 51.0,
+        "inside50": 986,
+        "width50": 2.16,
+        "cover70": 72.1,
+        "inside70": 1395,
+        "width70": 3.43,
+        "cover80": 81.2,
+        "inside80": 1571,
+        "width80": 4.32,
+        "cover90": 90.5,
+        "inside90": 1750,
+        "width90": 5.65
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9709,
+        "forecasts": 1788,
+        "cover50": 51.0,
+        "inside50": 912,
+        "width50": 1.91,
+        "cover70": 70.2,
+        "inside70": 1255,
+        "width70": 2.93,
+        "cover80": 80.0,
+        "inside80": 1430,
+        "width80": 3.74,
+        "cover90": 89.1,
+        "inside90": 1594,
+        "width90": 5.03
+      }
+    },
+    "last_price": {
+      "selection": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 1934,
+        "cover50": 55.5,
+        "inside50": 1074,
+        "width50": 2.2,
+        "cover70": 75.9,
+        "inside70": 1468,
+        "width70": 3.52,
+        "cover80": 84.4,
+        "inside80": 1632,
+        "width80": 4.5,
+        "cover90": 91.9,
+        "inside90": 1777,
+        "width90": 6.13
+      },
+      "holdout": {
+        "score_vs_last_price": 1.0,
+        "forecasts": 1788,
+        "cover50": 54.1,
+        "inside50": 968,
+        "width50": 1.86,
+        "cover70": 72.9,
+        "inside70": 1303,
+        "width70": 3.01,
+        "cover80": 81.9,
+        "inside80": 1464,
+        "width80": 3.86,
+        "cover90": 91.3,
+        "inside90": 1633,
+        "width90": 5.43
+      }
+    },
+    "pool_size": {
+      "selection": {
+        "score_vs_last_price": 0.9627,
+        "forecasts": 1934,
+        "cover50": 50.5,
+        "inside50": 976,
+        "width50": 2.16,
+        "cover70": 71.3,
+        "inside70": 1378,
+        "width70": 3.35,
+        "cover80": 79.8,
+        "inside80": 1544,
+        "width80": 4.21,
+        "cover90": 90.3,
+        "inside90": 1746,
+        "width90": 5.47
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9665,
+        "forecasts": 1788,
+        "cover50": 51.0,
+        "inside50": 912,
+        "width50": 1.93,
+        "cover70": 70.0,
+        "inside70": 1252,
+        "width70": 2.96,
+        "cover80": 80.1,
+        "inside80": 1432,
+        "width80": 3.77,
+        "cover90": 89.0,
+        "inside90": 1591,
+        "width90": 4.97
+      }
+    },
+    "pool_size_after": {
+      "selection": {
+        "score_vs_last_price": 0.9619,
+        "forecasts": 1934,
+        "cover50": 50.3,
+        "inside50": 972,
+        "width50": 2.15,
+        "cover70": 71.0,
+        "inside70": 1374,
+        "width70": 3.34,
+        "cover80": 79.9,
+        "inside80": 1545,
+        "width80": 4.2,
+        "cover90": 90.2,
+        "inside90": 1745,
+        "width90": 5.44
+      },
+      "holdout": {
+        "score_vs_last_price": 0.9672,
+        "forecasts": 1788,
+        "cover50": 50.9,
+        "inside50": 910,
+        "width50": 1.92,
+        "cover70": 70.2,
+        "inside70": 1255,
+        "width70": 2.95,
+        "cover80": 79.9,
+        "inside80": 1428,
+        "width80": 3.76,
+        "cover90": 88.9,
+        "inside90": 1589,
+        "width90": 4.96
+      }
+    }
+  },
+  "detail": {
+    "har": {
+      "selection": {
+        "gain": 0.0033,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0153,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "atr_after": {
+      "selection": {
+        "gain": 0.0016,
+        "years_ahead": 5,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0072,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "atr_events_after": {
+      "selection": {
+        "gain": 0.003,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0084,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "har_after": {
+      "selection": {
+        "gain": 0.0033,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0154,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "har_events_after": {
+      "selection": {
+        "gain": 0.0044,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.016,
+        "years_ahead": 9,
+        "years": 9
+      }
+    },
+    "pool_size_after": {
+      "selection": {
+        "gain": 0.0091,
+        "years_ahead": 8,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0198,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "pool_size": {
+      "selection": {
+        "gain": 0.0082,
+        "years_ahead": 8,
+        "years": 10
+      },
+      "holdout": {
+        "gain": 0.0204,
+        "years_ahead": 8,
+        "years": 9
+      }
+    }
+  },
+  "added_by_the_new_inputs": {
+    "atr_after": {
+      "selection": {
+        "against": "atr_14d",
+        "gain": 0.0016,
+        "years_ahead": 5,
+        "years": 10
+      },
+      "holdout": {
+        "against": "atr_14d",
+        "gain": 0.0072,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "atr_events_after": {
+      "selection": {
+        "against": "atr_14d",
+        "gain": 0.003,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "against": "atr_14d",
+        "gain": 0.0084,
+        "years_ahead": 8,
+        "years": 9
+      }
+    },
+    "har_after": {
+      "selection": {
+        "against": "har",
+        "gain": -0.0,
+        "years_ahead": 2,
+        "years": 10
+      },
+      "holdout": {
+        "against": "har",
+        "gain": 0.0,
+        "years_ahead": 5,
+        "years": 9
+      }
+    },
+    "har_events_after": {
+      "selection": {
+        "against": "har",
+        "gain": 0.0011,
+        "years_ahead": 8,
+        "years": 10
+      },
+      "holdout": {
+        "against": "har",
+        "gain": 0.0007,
+        "years_ahead": 5,
+        "years": 9
+      }
+    },
+    "pool_size_after": {
+      "selection": {
+        "against": "pool_size",
+        "gain": 0.0008,
+        "years_ahead": 7,
+        "years": 10
+      },
+      "holdout": {
+        "against": "pool_size",
+        "gain": -0.0007,
+        "years_ahead": 3,
+        "years": 9
+      }
+    }
+  },
+  "after_event": {
+    "jobs": {
+      "by_checkpoint": {
+        "Mon": 0,
+        "Tue": 2,
+        "Wed": 3,
+        "Thu": 11
+      },
+      "atr_14d": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.27,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 70.7,
+          "cover90": 89.2,
+          "width70": 3.19,
+          "score_vs_in_use": 1.0
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.86,
+          "score_vs_in_use": 1.0
+        }
+      },
+      "har": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.0,
+          "score_vs_in_use": 0.937
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 71.3,
+          "cover90": 89.8,
+          "width70": 3.19,
+          "score_vs_in_use": 0.99
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.29,
+          "score_vs_in_use": 0.894
+        }
+      },
+      "atr_after": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.98,
+          "score_vs_in_use": 0.918
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 71.4,
+          "cover90": 89.7,
+          "width70": 3.21,
+          "score_vs_in_use": 0.996
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.36,
+          "score_vs_in_use": 0.889
+        }
+      },
+      "atr_events_after": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.9,
+          "score_vs_in_use": 0.903
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 71.5,
+          "cover90": 89.9,
+          "width70": 3.22,
+          "score_vs_in_use": 0.995
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.3,
+          "score_vs_in_use": 0.882
+        }
+      },
+      "har_after": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.0,
+          "score_vs_in_use": 0.935
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 71.4,
+          "cover90": 89.7,
+          "width70": 3.2,
+          "score_vs_in_use": 0.99
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.3,
+          "score_vs_in_use": 0.894
+        }
+      },
+      "har_events_after": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.82,
+          "score_vs_in_use": 0.893
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 71.1,
+          "cover90": 89.8,
+          "width70": 3.19,
+          "score_vs_in_use": 0.989
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.16,
+          "score_vs_in_use": 0.872
+        }
+      },
+      "pool_size_after": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.6,
+          "score_vs_in_use": 0.845
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 70.5,
+          "cover90": 89.5,
+          "width70": 3.16,
+          "score_vs_in_use": 0.986
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.76,
+          "score_vs_in_use": 0.795
+        }
+      },
+      "pool_size": {
+        "after": {
+          "forecasts": 16,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 2.86,
+          "score_vs_in_use": 0.898
+        },
+        "other": {
+          "forecasts": 3706,
+          "cover70": 70.5,
+          "cover90": 89.6,
+          "width70": 3.16,
+          "score_vs_in_use": 0.986
+        },
+        "after_since_2018": {
+          "forecasts": 9,
+          "cover70": 100.0,
+          "cover90": 100.0,
+          "width70": 3.22,
+          "score_vs_in_use": 0.872
+        }
+      }
+    },
+    "cpi": {
+      "by_checkpoint": {
+        "Mon": 0,
+        "Tue": 47,
+        "Wed": 122,
+        "Thu": 174
+      },
+      "atr_14d": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 70.8,
+          "cover90": 89.2,
+          "width70": 2.5,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 70.8,
+          "cover90": 89.2,
+          "width70": 3.26,
+          "score_vs_in_use": 1.0
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 68.4,
+          "cover90": 89.5,
+          "width70": 2.33,
+          "score_vs_in_use": 1.0
+        }
+      },
+      "har": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 69.7,
+          "cover90": 88.9,
+          "width70": 2.54,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 71.6,
+          "cover90": 90.0,
+          "width70": 3.26,
+          "score_vs_in_use": 0.989
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 66.8,
+          "cover90": 88.4,
+          "width70": 2.31,
+          "score_vs_in_use": 1.0
+        }
+      },
+      "atr_after": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 71.7,
+          "cover90": 89.5,
+          "width70": 2.58,
+          "score_vs_in_use": 1.005
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 71.5,
+          "cover90": 89.8,
+          "width70": 3.27,
+          "score_vs_in_use": 0.995
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 68.9,
+          "cover90": 88.9,
+          "width70": 2.28,
+          "score_vs_in_use": 1.003
+        }
+      },
+      "atr_events_after": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 72.3,
+          "cover90": 89.2,
+          "width70": 2.59,
+          "score_vs_in_use": 1.006
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 71.6,
+          "cover90": 90.0,
+          "width70": 3.28,
+          "score_vs_in_use": 0.993
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 70.0,
+          "cover90": 88.4,
+          "width70": 2.28,
+          "score_vs_in_use": 1.003
+        }
+      },
+      "har_after": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 69.4,
+          "cover90": 88.6,
+          "width70": 2.6,
+          "score_vs_in_use": 1.002
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 71.7,
+          "cover90": 89.8,
+          "width70": 3.26,
+          "score_vs_in_use": 0.989
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 66.3,
+          "cover90": 87.9,
+          "width70": 2.31,
+          "score_vs_in_use": 1.001
+        }
+      },
+      "har_events_after": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 69.4,
+          "cover90": 88.0,
+          "width70": 2.6,
+          "score_vs_in_use": 1.002
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 71.4,
+          "cover90": 90.0,
+          "width70": 3.25,
+          "score_vs_in_use": 0.988
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 66.3,
+          "cover90": 86.8,
+          "width70": 2.29,
+          "score_vs_in_use": 1.001
+        }
+      },
+      "pool_size_after": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 68.5,
+          "cover90": 88.0,
+          "width70": 2.48,
+          "score_vs_in_use": 1.002
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 70.8,
+          "cover90": 89.7,
+          "width70": 3.22,
+          "score_vs_in_use": 0.984
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 65.3,
+          "cover90": 86.8,
+          "width70": 2.26,
+          "score_vs_in_use": 1.006
+        }
+      },
+      "pool_size": {
+        "after": {
+          "forecasts": 343,
+          "cover70": 68.8,
+          "cover90": 88.9,
+          "width70": 2.51,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3379,
+          "cover70": 70.8,
+          "cover90": 89.7,
+          "width70": 3.23,
+          "score_vs_in_use": 0.984
+        },
+        "after_since_2018": {
+          "forecasts": 190,
+          "cover70": 65.8,
+          "cover90": 87.9,
+          "width70": 2.32,
+          "score_vs_in_use": 1.004
+        }
+      }
+    },
+    "fed": {
+      "by_checkpoint": {
+        "Mon": 0,
+        "Tue": 11,
+        "Wed": 143,
+        "Thu": 148
+      },
+      "atr_14d": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 65.2,
+          "cover90": 85.4,
+          "width70": 2.52,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.3,
+          "cover90": 89.6,
+          "width70": 3.25,
+          "score_vs_in_use": 1.0
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 60.4,
+          "cover90": 82.7,
+          "width70": 2.27,
+          "score_vs_in_use": 1.0
+        }
+      },
+      "har": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 68.5,
+          "cover90": 88.1,
+          "width70": 2.64,
+          "score_vs_in_use": 0.997
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.7,
+          "cover90": 90.0,
+          "width70": 3.24,
+          "score_vs_in_use": 0.989
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 64.0,
+          "cover90": 85.6,
+          "width70": 2.32,
+          "score_vs_in_use": 0.985
+        }
+      },
+      "atr_after": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 69.9,
+          "cover90": 85.8,
+          "width70": 2.68,
+          "score_vs_in_use": 1.002
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.6,
+          "cover90": 90.1,
+          "width70": 3.25,
+          "score_vs_in_use": 0.995
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 63.3,
+          "cover90": 82.7,
+          "width70": 2.33,
+          "score_vs_in_use": 0.996
+        }
+      },
+      "atr_events_after": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 69.9,
+          "cover90": 87.4,
+          "width70": 2.69,
+          "score_vs_in_use": 1.007
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.8,
+          "cover90": 90.2,
+          "width70": 3.26,
+          "score_vs_in_use": 0.993
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 64.0,
+          "cover90": 86.3,
+          "width70": 2.33,
+          "score_vs_in_use": 0.994
+        }
+      },
+      "har_after": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 69.9,
+          "cover90": 88.4,
+          "width70": 2.73,
+          "score_vs_in_use": 0.999
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.7,
+          "cover90": 89.9,
+          "width70": 3.24,
+          "score_vs_in_use": 0.989
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 64.7,
+          "cover90": 85.6,
+          "width70": 2.37,
+          "score_vs_in_use": 0.984
+        }
+      },
+      "har_events_after": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 69.5,
+          "cover90": 87.1,
+          "width70": 2.72,
+          "score_vs_in_use": 1.0
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 71.3,
+          "cover90": 90.1,
+          "width70": 3.23,
+          "score_vs_in_use": 0.988
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 63.3,
+          "cover90": 85.6,
+          "width70": 2.36,
+          "score_vs_in_use": 0.982
+        }
+      },
+      "pool_size_after": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 69.9,
+          "cover90": 88.4,
+          "width70": 2.67,
+          "score_vs_in_use": 0.991
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 70.7,
+          "cover90": 89.7,
+          "width70": 3.2,
+          "score_vs_in_use": 0.985
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 65.5,
+          "cover90": 87.8,
+          "width70": 2.44,
+          "score_vs_in_use": 0.966
+        }
+      },
+      "pool_size": {
+        "after": {
+          "forecasts": 302,
+          "cover70": 68.5,
+          "cover90": 87.4,
+          "width70": 2.63,
+          "score_vs_in_use": 0.99
+        },
+        "other": {
+          "forecasts": 3420,
+          "cover70": 70.8,
+          "cover90": 89.9,
+          "width70": 3.21,
+          "score_vs_in_use": 0.985
+        },
+        "after_since_2018": {
+          "forecasts": 139,
+          "cover70": 64.0,
+          "cover90": 87.1,
+          "width70": 2.39,
+          "score_vs_in_use": 0.96
+        }
+      }
+    }
+  }
+}
