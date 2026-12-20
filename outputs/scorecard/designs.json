@@ -69,6 +69,79 @@
         ]
       },
       "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d004",
+      "past_ratio": 1.0063,
+      "proposed": "2026-12-18",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Expanding the window range and including market unsettledness are expected to capture more variability.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.01,
+        "train_days": null,
+        "vix": true,
+        "vix_change": false,
+        "windows": [
+          1,
+          10,
+          22,
+          66,
+          252
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d005",
+      "past_ratio": 1.0521,
+      "proposed": "2026-12-18",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Reduce complexity and focus on recent data.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.0,
+        "train_days": 2520,
+        "vix": false,
+        "vix_change": false,
+        "windows": [
+          1,
+          5,
+          22,
+          66
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d006",
+      "past_ratio": 1.0143,
+      "proposed": "2026-12-18",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Increase window range and include market unsettledness",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.01,
+        "train_days": null,
+        "vix": false,
+        "vix_change": true,
+        "windows": [
+          1,
+          5,
+          10,
+          22,
+          66,
+          132,
+          252
+        ]
+      },
+      "status": "rejected"
     }
   ],
   "sessions": [
@@ -84,6 +157,21 @@
     },
     {
       "date": "2026-12-14",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-18",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-18",
       "model": "qwen2.5:7b",
       "outcome": "answer used"
     }
