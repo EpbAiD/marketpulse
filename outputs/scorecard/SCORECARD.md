@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-18. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-21. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,12 +8,12 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | Normal | 1.0x usual | -2.7% to +3.6% |
-| Nasdaq Composite | Normal | 1.0x usual | -4.7% to +6.0% |
-| Gold | **High** | 1.4x usual | -4.8% to +7.7% |
-| Silver | **High** | 1.4x usual | -10.5% to +14.7% |
-| Crude oil | Normal | 1.0x usual | -9.3% to +10.0% |
-| Copper | Normal | 1.1x usual | -5.7% to +7.7% |
+| S&P 500 | Normal | 1.0x usual | -2.6% to +3.5% |
+| Nasdaq Composite | Normal | 1.0x usual | -4.6% to +5.9% |
+| Gold | **High** | 1.4x usual | -4.8% to +7.6% |
+| Silver | **High** | 1.4x usual | -10.4% to +14.5% |
+| Crude oil | Normal | 1.0x usual | -9.1% to +9.8% |
+| Copper | Normal | 1.1x usual | -5.6% to +7.5% |
 | US dollar index | Normal | 0.9x usual | -1.4% to +1.5% |
 | 10-year Treasury yield | Normal | 0.9x usual | -0.20 pts to +0.24 pts |
 
@@ -24,7 +24,7 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 ## What each level has meant
 
-What followed each level since 2008-01-09, judged only on what was known each day (about 4,757 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,758 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
 
 | Market | After Low | After Normal | After High | Ended higher after a High reading |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 7. Scored so far: 0. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 8. Scored so far: 0. Missed: 0.
 
 Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
 
@@ -98,6 +98,9 @@ Every change of model or method, with the evidence it rested on.
 
 | Date | Subject | Decision | Evidence |
 |---|---|---|---|
+| 2026-12-18 | design | reject d006 | proposed by AI model (qwen2.5:7b); on past data its error was 1.4% higher than the design in use; Uses move sizes over the last 1, 5, 10, 22, 66, 132, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). |
+| 2026-12-18 | design | reject d005 | proposed by AI model (qwen2.5:7b); on past data its error was 5.2% higher than the design in use; Uses move sizes over the last 1, 5, 22, 66 days; how unsettled the other markets are. Fitted on the last 10 years only. |
+| 2026-12-18 | design | reject d004 | proposed by AI model (qwen2.5:7b); on past data its error was 0.6% higher than the design in use; Uses move sizes over the last 1, 10, 22, 66, 252 days; the VIX; how unsettled the other markets are. Weights held back (strength 0.01). |
 | 2026-12-14 | design | reject d003 | proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 1, 5, 22, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only. |
 | 2026-12-14 | design | reject d002 | proposed by AI model (qwen2.5:7b); on past data its error was 1.9% higher than the design in use; Uses move sizes over the last 1, 22, 66, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.1). |
 | 2026-12-14 | design | reject d001 | proposed by AI model (qwen2.5:7b); on past data its error was 5.0% higher than the design in use; Uses move sizes over the last 5, 10, 66, 132 days; the VIX; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). Fitted on the last 5 years only. |
