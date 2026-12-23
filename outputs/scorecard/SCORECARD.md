@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-22. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-23. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,11 +8,11 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | Normal | 1.0x usual | -2.7% to +3.6% |
-| Nasdaq Composite | Normal | 1.0x usual | -4.6% to +6.0% |
-| Gold | **High** | 1.4x usual | -4.8% to +7.6% |
-| Silver | **High** | 1.4x usual | -10.4% to +14.5% |
-| Crude oil | Normal | 1.1x usual | -9.5% to +10.2% |
+| S&P 500 | Normal | 0.9x usual | -2.4% to +3.2% |
+| Nasdaq Composite | Normal | 0.9x usual | -4.2% to +5.5% |
+| Gold | **High** | 1.4x usual | -4.7% to +7.5% |
+| Silver | **High** | 1.3x usual | -10.2% to +14.3% |
+| Crude oil | Normal | 1.0x usual | -8.9% to +9.6% |
 | Copper | Normal | 1.1x usual | -5.5% to +7.4% |
 | US dollar index | Normal | 0.9x usual | -1.4% to +1.5% |
 | 10-year Treasury yield | Normal | 0.9x usual | -0.20 pts to +0.23 pts |
@@ -43,7 +43,7 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 9. Scored so far: 0. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 10. Scored so far: 0. Missed: 0.
 
 Nothing has been scored yet. A forecast can only be checked once its 10 trading days are over, so the first results appear about two weeks after the start date.
 
