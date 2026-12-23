@@ -1,6 +1,6 @@
 # Gold weekly close: forecast for the week ending 2026-12-24
 
-Forecast time: 2026-12-23 00:00 UTC (Tue 19:00 New York), 46 hours before the Thursday 17:00 New York close. Friday 25 December is a market holiday, so this week ends on Thursday. Written 2026-12-23 06:57 UTC.
+Forecast time: 2026-12-23 15:00 UTC (Wed 10:00 New York), 31 hours before the Thursday 17:00 New York close. Friday 25 December is a market holiday, so this week ends on Thursday. Written 2026-12-23 15:17 UTC.
 
 Prices are Dukascopy spot XAU/USD mid quotes, USD per troy ounce. All figures use hourly bars completed by the forecast time.
 
@@ -10,33 +10,33 @@ Prices are Dukascopy spot XAU/USD mid quotes, USD per troy ounce. All figures us
 |---|---|
 | Previous weekly close | 3,657.65 |
 | This week's open | 3,659.82 |
-| Price at forecast time | 3,606.27 |
+| Price at forecast time | 3,582.38 |
 | Week high / low so far | 3,690.29 / 3,567.94 |
-| Change since previous weekly close | -1.40% |
-| Change since this week's open | -1.46% |
-| Above the week's low / below the week's high | +1.07% / -2.28% |
+| Change since previous weekly close | -2.06% |
+| Change since this week's open | -2.12% |
+| Above the week's low / below the week's high | +0.40% / -2.92% |
 | Typical hourly move this week (20-session figure) | 0.25% (0.37%) |
 | Average session range, last 14 sessions | 2.65% of price |
-| Move over the last 6 / 24 quoted hours | +0.28% / -0.32% |
+| Move over the last 6 / 24 quoted hours | -0.73% / -0.09% |
 | Shape | down on the week; price in the lower third of the week's range |
 
 ## Where the week is likely to close
 
 | Range | Low | High | Width | Width, % of price | Held in back-test (all weeks) | Held since 2018 |
 |---|---|---|---|---|---|---|
-| 50% | 3,561 | 3,675 | 114 | 3.2% | 50.3% of 928 | 49.2% of 445 |
-| 70% (primary) | 3,528 | 3,704 | 176 | 4.9% | 72.2% of 928 | 70.3% of 445 |
-| 80% | 3,502 | 3,729 | 227 | 6.3% | 80.5% of 928 | 79.3% of 445 |
-| 90% | 3,462 | 3,774 | 313 | 8.7% | 89.2% of 928 | 89.0% of 445 |
+| 50% | 3,548 | 3,638 | 89 | 2.5% | 51.1% of 927 | 49.3% of 444 |
+| 70% (primary) | 3,521 | 3,667 | 146 | 4.1% | 69.6% of 927 | 67.8% of 444 |
+| 80% | 3,505 | 3,685 | 180 | 5.0% | 79.8% of 927 | 78.6% of 444 |
+| 90% | 3,471 | 3,711 | 240 | 6.7% | 89.6% of 927 | 89.6% of 444 |
 
-The same ranges per gram (one troy ounce is 31.1035 g; price at forecast time 115.94 per gram). Spot value only; a dealer's premium comes on top.
+The same ranges per gram (one troy ounce is 31.1035 g; price at forecast time 115.18 per gram). Spot value only; a dealer's premium comes on top.
 
 | Range | Low per gram | High per gram | Low for 5 g | High for 5 g |
 |---|---|---|---|---|
-| 50% | 114.48 | 118.14 | 572.42 | 590.72 |
-| 70% (primary) | 113.44 | 119.10 | 567.20 | 595.48 |
-| 80% | 112.59 | 119.90 | 562.97 | 599.52 |
-| 90% | 111.29 | 121.34 | 556.46 | 606.70 |
+| 50% | 114.09 | 116.96 | 570.43 | 584.80 |
+| 70% (primary) | 113.20 | 117.90 | 565.99 | 589.52 |
+| 80% | 112.70 | 118.48 | 563.48 | 592.38 |
+| 90% | 111.61 | 119.32 | 558.03 | 596.60 |
 
 The previous weekly close (3,657.65) is inside the 70% range.
 
@@ -50,21 +50,21 @@ Next week runs from Monday 28 December to its close on Thursday 31 December at 1
 
 | Range | Low | High | Width | Width, % of price | Held in back-test (all weeks) | Held since 2018 |
 |---|---|---|---|---|---|---|
-| 50% | 3,529 | 3,732 | 203 | 5.6% | 51.2% of 926 | 52.9% of 444 |
-| 70% (primary) | 3,463 | 3,789 | 326 | 9.0% | 72.1% of 926 | 72.7% of 444 |
-| 80% | 3,422 | 3,837 | 414 | 11.5% | 79.8% of 926 | 80.2% of 444 |
-| 90% | 3,360 | 3,892 | 533 | 14.8% | 88.6% of 926 | 89.2% of 444 |
+| 50% | 3,509 | 3,704 | 195 | 5.4% | 49.9% of 925 | 53.5% of 443 |
+| 70% (primary) | 3,444 | 3,754 | 310 | 8.7% | 71.5% of 925 | 72.7% of 443 |
+| 80% | 3,413 | 3,790 | 377 | 10.5% | 80.5% of 925 | 81.5% of 443 |
+| 90% | 3,351 | 3,851 | 500 | 13.9% | 89.3% of 925 | 88.9% of 443 |
 
 Per gram, spot value only:
 
 | Range | Low per gram | High per gram | Low for 5 g | High for 5 g |
 |---|---|---|---|---|
-| 50% | 113.46 | 119.99 | 567.28 | 599.97 |
-| 70% (primary) | 111.34 | 121.83 | 556.72 | 609.17 |
-| 80% | 110.03 | 123.35 | 550.17 | 616.76 |
-| 90% | 108.02 | 125.14 | 540.10 | 625.72 |
+| 50% | 112.82 | 119.09 | 564.09 | 595.44 |
+| 70% (primary) | 110.74 | 120.70 | 553.69 | 603.51 |
+| 80% | 109.72 | 121.85 | 548.59 | 609.23 |
+| 90% | 107.75 | 123.81 | 538.75 | 619.07 |
 
-These ranges start from the same price (3,606.27) and cover the rest of this week and all of next week, which is why they are wide. "Held" is the share of past weeks in which the following week's close landed inside the range made at this same hour, each range made only from closes already known at that hour. Weeks tested: Jul 2008 to Dec 2026.
+These ranges start from the same price (3,582.38) and cover the rest of this week and all of next week, which is why they are wide. "Held" is the share of past weeks in which the following week's close landed inside the range made at this same hour, each range made only from closes already known at that hour. Weeks tested: Jul 2008 to Dec 2026.
 
 Weeks that end on a Thursday are rare. For the 17 of them in the test, the next-week range held in 62 of 85 forecasts at 70% and 77 of 85 at 90%. That is in line with normal weeks, on a small sample.
 
@@ -72,14 +72,14 @@ This forecast is made from a week that itself ends on Thursday. The "held" figur
 
 ## Probability of closing within a fixed distance of the current price
 
-The same forecast read the other way round: the distance is fixed and the probability is the output. Distances are either side of 3,606.27.
+The same forecast read the other way round: the distance is fixed and the probability is the output. Distances are either side of 3,582.38.
 
 | Distance either side | USD per ounce | USD per gram | This week's close | Next week's close |
 |---|---|---|---|---|
-| 0.5% | 18 | 0.58 | 19% (similar past: 23% of 183) | 10% (similar past: 14% of 285) |
-| 1% | 36 | 1.16 | 33% (similar past: 35% of 420) | 20% (similar past: 20% of 830) |
-| 2% | 72 | 2.32 | 60% (similar past: 61% of 293) | 37% (similar past: 40% of 471) |
-| 3% | 108 | 3.48 | 78% (similar past: 78% of 355) | 51% (similar past: 54% of 347) |
+| 0.5% | 18 | 0.58 | 22% (similar past: 34% of 148) | 11% (similar past: 14% of 415) |
+| 1% | 36 | 1.15 | 42% (similar past: 44% of 379) | 22% (similar past: 25% of 684) |
+| 2% | 72 | 2.30 | 69% (similar past: 67% of 267) | 39% (similar past: 43% of 478) |
+| 3% | 107 | 3.46 | 86% (similar past: 86% of 438) | 54% (similar past: 60% of 336) |
 
 "Similar past" is the check: among earlier forecasts made at this same hour that stated a probability within 5 points of this one, the share in which the close did land inside the band. Over all 33,500 such statements in the back-test the stated probability averaged 53.2% and the close landed inside 54.5% of the time.
 
@@ -87,9 +87,9 @@ Method: latest price; range scaled by the 14-session average true range. It was 
 
 ## Higher or lower
 
-The range is centred +0.26% from the current price. From this hour of the week the close has ended above the price at this hour in 54% of past weeks. None of the trajectory inputs tested (momentum, session moves, failed highs and lows, path matching) predicted the direction better than that base rate, so the week's shape so far gives no measurable lean either way.
+The range is centred +0.29% from the current price. From this hour of the week the close has ended above the price at this hour in 57% of past weeks. None of the trajectory inputs tested (momentum, session moves, failed highs and lows, path matching) predicted the direction better than that base rate, so the week's shape so far gives no measurable lean either way.
 
-Next week's close has ended above the price at this hour in 53% of past weeks. That is gold's long-run drift, not a signal from this week; the next-week range is centred +0.50% from the current price.
+Next week's close has ended above the price at this hour in 55% of past weeks. That is gold's long-run drift, not a signal from this week; the next-week range is centred +0.61% from the current price.
 
 ## Levels, as context only
 
@@ -112,10 +112,10 @@ These are past highs and lows. The model does not use them, and the back-test fo
 
 ## Small physical bars (5 g)
 
-- Spot value of 5 g of gold at the forecast price: 579.72 USD. Each 1% of dealer premium adds 5.80 USD.
-- The price is 32% below its highest weekly close of the past 52 weeks. At this hour of the week it stood this far or further below such a high in 1 of 1,136 earlier weeks since mid-2004.
-- The 70% range for this week's close is 4.9% of price wide. If the dealer's premium on a 5 g bar is larger than that, the choice of dealer moves the cost more than the choice of day within this week.
-- The 70% range for next week's close is 9.0% of price wide and sits around today's price, so it gives no reason to expect a lower or a higher price by waiting a week.
+- Spot value of 5 g of gold at the forecast price: 575.88 USD. Each 1% of dealer premium adds 5.76 USD.
+- The price is 32% below its highest weekly close of the past 52 weeks. At this hour of the week it stood this far or further below such a high in 1 of 1,135 earlier weeks since mid-2004.
+- The 70% range for this week's close is 4.1% of price wide. If the dealer's premium on a 5 g bar is larger than that, the choice of dealer moves the cost more than the choice of day within this week.
+- The 70% range for next week's close is 8.7% of price wide and sits around today's price, so it gives no reason to expect a lower or a higher price by waiting a week.
 - This system forecasts ranges for weekly closes. It does not say whether the price will be lower or higher next month, and it is not advice to buy.
 
 ## Live record so far
