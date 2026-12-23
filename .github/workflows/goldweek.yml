@@ -47,7 +47,7 @@ jobs:
       # Completed months never change, so their files are kept between runs.
       # Without this every run downloads 23 years of history again.
       - name: Restore downloaded price files
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: data/goldweek/raw
           key: goldweek-raw-${{ github.run_id }}
@@ -55,6 +55,16 @@ jobs:
 
       - name: Forecast and record
         run: python -m goldweek.forecast --record
+
+      # Saved even when the run stopped part-way, so the next start carries on
+      # from the files already downloaded and asks the feed for less.
+      - name: Keep downloaded price files
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: data/goldweek/raw
+          key: goldweek-raw-${{ github.run_id }}
 
       - name: Commit the record
         run: |
@@ -66,6 +76,14 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "gold weekly close: record [skip ci]"
             # main moves during the day; a plain push is rejected when it has.
-            git pull --rebase --autostash origin main
-            git push
+            # Another job can push in between, so this is tried up to three times.
+            pushed=no
+            for attempt in 1 2 3; do
+              if git pull --rebase --autostash origin main && git push; then
+                pushed=yes
+                break
+              fi
+              sleep 15
+            done
+            [ "$pushed" = yes ]
           fi

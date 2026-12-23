@@ -52,6 +52,13 @@ _TICK = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"),
 
 _local = threading.local()
 
+# The feed answers 429 when it wants fewer requests. A file is then asked for a few
+# more times with long pauses. If it is still refused, nothing more is requested in
+# this run: asking again only makes the refusal last longer.
+REFUSAL_TRIES = 4
+REFUSAL_PAUSE = 20.0
+_refused = threading.Event()
+
 
 def _session() -> requests.Session:
     if not hasattr(_local, "s"):
@@ -66,15 +73,20 @@ def _fetch(rel: str, *, final: bool, tries: int = 40, keep: bool = True) -> byte
 
     `final` files (completed months and days) are read from disk when present
     and never fetched again. The feed often answers 503 for a while; that is
-    retried with a growing pause. With `keep`, a successful download is saved,
-    and if every try fails the saved copy is returned in its place.
+    retried with a growing pause. A 429 ("too many requests") is given a few
+    long pauses and then ends all requests for this run. With `keep`, a
+    successful download is saved, and if every try fails the saved copy is
+    returned in its place.
     """
     path = RAW / rel
     if final and path.exists():
         return path.read_bytes()
     url = f"{BASE}/{rel}"
     pause = 1.0
+    refusals = 0
     for _ in range(tries):
+        if _refused.is_set():
+            break
         try:
             r = _session().get(url, timeout=40)
         except requests.RequestException:
@@ -88,10 +100,19 @@ def _fetch(rel: str, *, final: bool, tries: int = 40, keep: bool = True) -> byte
             return r.content
         if r is not None and r.status_code == 404:
             return None
+        if r is not None and r.status_code == 429:
+            refusals += 1
+            if refusals >= REFUSAL_TRIES:
+                _refused.set()
+                break
+            time.sleep(REFUSAL_PAUSE * refusals + random.random())
+            continue
         time.sleep(pause + random.random())
         pause = min(pause * 1.6, 45.0)
     if keep and path.exists():
         return path.read_bytes()
+    if _refused.is_set():
+        raise RuntimeError(f"the price feed is refusing requests (too many requests); stopped at {url}")
     raise RuntimeError(f"could not download {url}")
 
 
@@ -239,6 +260,8 @@ def _month_from_minutes(ym: tuple[int, int], now: pd.Timestamp, workers: int) ->
                 try:
                     ticks.append(hour_ticks(day, h))
                 except RuntimeError:
+                    if _refused.is_set():
+                        raise                  # a refusal ends the run; no forecast from old hours
                     break                      # keep only the unbroken run of hours
             ticks = [t for t in ticks if t is not None and len(t)]
             if ticks:

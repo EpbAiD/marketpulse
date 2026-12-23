@@ -408,6 +408,41 @@ def test_incident_measures_use_only_hours_before_the_incident():
     assert (last["left"] == 0).all() and np.allclose(last["gap"], 0.0)
 
 
+def test_a_refusing_price_feed_is_not_asked_again():
+    import types
+    from goldweek import data
+
+    class Refusal:
+        status_code = 429
+        content = b""
+
+    class Feed:
+        calls = 0
+
+        def get(self, url, timeout=None):
+            Feed.calls += 1
+            return Refusal()
+
+    feed = Feed()
+    kept = data._session, data.time
+    data._session = lambda: feed
+    data.time = types.SimpleNamespace(sleep=lambda seconds: None)
+    data._refused.clear()
+    try:
+        for rel in ("2026/00/05/00h_ticks.bi5", "2026/00/05/01h_ticks.bi5"):
+            try:
+                data._fetch(rel, final=False, keep=False)
+            except RuntimeError as e:
+                assert "refusing" in str(e)
+            else:
+                raise AssertionError("a refused download must not pass as data")
+        # The first file used up the patience; the second was not requested at all.
+        assert Feed.calls == data.REFUSAL_TRIES
+    finally:
+        data._session, data.time = kept
+        data._refused.clear()
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

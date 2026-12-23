@@ -31,6 +31,12 @@ python tests/test_goldweek.py           # checks, no network needed
 
 The back-test needs `scikit-learn` and `lightgbm`; the forecast and the record need only `numpy`, `pandas`, `pyarrow`, `scipy` and `requests`.
 
+## When it runs
+
+On GitHub the forecast for this week's close and next week's close is remade every trading day, Monday to Friday, after the 17:00 New York close. The outcomes are written once the week has closed. GitHub often starts scheduled jobs a few hours late; a late start uses the latest completed hour, and the page states the hour it used.
+
+If the price feed refuses the download, the job stops and writes nothing that day.
+
 ## Definitions
 
 - **Price.** Dukascopy Bank's spot XAU/USD quotes, USD per troy ounce, mid of bid and ask. Not futures.
