@@ -1,6 +1,6 @@
 # Gold weekly close: forecast for next week, ending 2026-12-31
 
-Forecast time: 2026-12-24 22:00 UTC (Thu 17:00 New York), the close of the week ending 2026-12-24. Written 2026-12-26 01:08 UTC.
+Forecast time: 2026-12-24 22:00 UTC (Thu 17:00 New York), the close of the week ending 2026-12-24. Written 2026-12-26 07:43 UTC.
 
 Prices are Dukascopy spot XAU/USD mid quotes, USD per troy ounce. All figures use hourly bars completed by the forecast time.
 
