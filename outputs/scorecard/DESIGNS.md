@@ -16,6 +16,9 @@ None at the moment.
 
 | Design | Proposed | By | What it does | Error on past data, against the design in use | Outcome |
 |---|---|---|---|---|---|
+| d009 | 2026-12-24 | AI model (qwen2.5:7b) | Uses move sizes over the last 1, 5, 22, 66, 252 days; the VIX; the 5-day change in the VIX. | 0.0% lower | turned down: no better on past data |
+| d008 | 2026-12-24 | AI model (qwen2.5:7b) | Uses move sizes over the last 10, 22, 66, 252 days; the 5-day change in the VIX; how unsettled the other markets are. | 1.3% higher | turned down: no better on past data |
+| d007 | 2026-12-24 | AI model (qwen2.5:7b) | Uses move sizes over the last 1, 5, 10, 22, 66, 132 days; how unsettled the other markets are. Weights held back (strength 0.01). | 2.6% higher | turned down: no better on past data |
 | d006 | 2026-12-18 | AI model (qwen2.5:7b) | Uses move sizes over the last 1, 5, 10, 22, 66, 132, 252 days; the 5-day change in the VIX; how unsettled the other markets are. Weights held back (strength 0.01). | 1.4% higher | turned down: no better on past data |
 | d005 | 2026-12-18 | AI model (qwen2.5:7b) | Uses move sizes over the last 1, 5, 22, 66 days; how unsettled the other markets are. Fitted on the last 10 years only. | 5.2% higher | turned down: no better on past data |
 | d004 | 2026-12-18 | AI model (qwen2.5:7b) | Uses move sizes over the last 1, 10, 22, 66, 252 days; the VIX; how unsettled the other markets are. Weights held back (strength 0.01). | 0.6% higher | turned down: no better on past data |

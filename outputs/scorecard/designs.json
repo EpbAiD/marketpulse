@@ -142,6 +142,78 @@
         ]
       },
       "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d007",
+      "past_ratio": 1.026,
+      "proposed": "2026-12-24",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Increase market feature and use ridge regression to regularize the model.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.01,
+        "train_days": null,
+        "vix": false,
+        "vix_change": false,
+        "windows": [
+          1,
+          5,
+          10,
+          22,
+          66,
+          132
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d008",
+      "past_ratio": 1.0131,
+      "proposed": "2026-12-24",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Increase window size and use market unsettledness.",
+      "result": "",
+      "spec": {
+        "market": true,
+        "ridge": 0.0,
+        "train_days": null,
+        "vix": false,
+        "vix_change": true,
+        "windows": [
+          10,
+          22,
+          66,
+          252
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "blocks_checked": 0,
+      "id": "d009",
+      "past_ratio": 1.0005,
+      "proposed": "2026-12-24",
+      "proposer": "AI model (qwen2.5:7b)",
+      "reason": "Remove market unsettledness and increase VIX change impact.",
+      "result": "",
+      "spec": {
+        "market": false,
+        "ridge": 0.0,
+        "train_days": null,
+        "vix": true,
+        "vix_change": true,
+        "windows": [
+          1,
+          5,
+          22,
+          66,
+          252
+        ]
+      },
+      "status": "rejected"
     }
   ],
   "sessions": [
@@ -172,6 +244,21 @@
     },
     {
       "date": "2026-12-18",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-24",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-24",
+      "model": "qwen2.5:7b",
+      "outcome": "answer used"
+    },
+    {
+      "date": "2026-12-24",
       "model": "qwen2.5:7b",
       "outcome": "answer used"
     }
