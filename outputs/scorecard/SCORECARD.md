@@ -1,6 +1,6 @@
 # Market risk report
 
-Updated after the US close of 2026-12-28. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
+Updated after the US close of 2026-12-29. Rules: [scorecard/PROTOCOL.md](../../scorecard/PROTOCOL.md).
 
 For anyone who wants to avoid large losses. This page says how risky eight markets look over the next 10 trading days and shows how often it has been right. It does not say whether prices will rise or fall, and nothing here is advice to buy or sell.
 
@@ -8,12 +8,12 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 | Market | Risk level | Size of moves expected | Likely range for the next 10 trading days |
 |---|---|---|---|
-| S&P 500 | Low | 0.8x usual | -2.2% to +3.0% |
+| S&P 500 | Low | 0.8x usual | -2.1% to +3.0% |
 | Nasdaq Composite | Low | 0.8x usual | -3.6% to +4.8% |
-| Gold | **High** | 1.3x usual | -4.3% to +6.8% |
-| Silver | Normal | 1.2x usual | -9.6% to +13.4% |
-| Crude oil | Normal | 1.0x usual | -8.6% to +9.3% |
-| Copper | Normal | 1.0x usual | -4.8% to +6.5% |
+| Gold | **High** | 1.3x usual | -4.3% to +6.9% |
+| Silver | Normal | 1.2x usual | -9.6% to +13.3% |
+| Crude oil | Normal | 1.0x usual | -8.7% to +9.4% |
+| Copper | Normal | 1.0x usual | -4.9% to +6.6% |
 | US dollar index | Normal | 0.9x usual | -1.4% to +1.4% |
 | 10-year Treasury yield | Low | 0.8x usual | -0.18 pts to +0.20 pts |
 
@@ -24,7 +24,7 @@ For anyone who wants to avoid large losses. This page says how risky eight marke
 
 ## What each level has meant
 
-What followed each level since 2008-01-09, judged only on what was known each day (about 4,762 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
+What followed each level since 2008-01-09, judged only on what was known each day (about 4,763 days per market). Each figure is the fall that was exceeded in 1 fortnight out of 10, measured at the lowest close of the 10 days. For the 10-year yield it is the move in either direction.
 
 | Market | After Low | After Normal | After High | Ended higher after a High reading |
 |---|---|---|---|---|
@@ -43,17 +43,17 @@ Where the Low and High figures are close, the level has not separated calm from 
 
 ### Live record
 
-Started 2026-12-10. Forecast days recorded: 12. Scored so far: 2. Missed: 0.
+Started 2026-12-10. Forecast days recorded: 13. Scored so far: 3. Missed: 0.
 
 | Method | Days scored | Typical miss | Error vs naive | Inside the 80% range |
 |---|---|---|---|---|
-| Naive (same as the last 10 days) | 2 | 20% | 1.00 | 94% |
-| Average (same as the last five years) | 2 | 33% | 1.58 | 75% |
-| Simple linear model | 2 | 15% | 0.80 | 94% |
-| NHITS (neural) | 2 | 23% | 1.14 | 81% |
-| NBEATSx (neural) | 2 | 21% | 1.08 | 75% |
-| PatchTST (neural) | 2 | 21% | 1.04 | 81% |
-| Blend (simple + neural) | 2 | 17% | 0.86 | 81% |
+| Naive (same as the last 10 days) | 3 | 19% | 1.00 | 92% |
+| Average (same as the last five years) | 3 | 32% | 1.62 | 75% |
+| Simple linear model | 3 | 15% | 0.83 | 92% |
+| NHITS (neural) | 3 | 23% | 1.18 | 79% |
+| NBEATSx (neural) | 3 | 21% | 1.10 | 75% |
+| PatchTST (neural) | 3 | 20% | 1.07 | 83% |
+| Blend (simple + neural) | 3 | 17% | 0.92 | 79% |
 
 Typical miss: how far the forecast of the daily move size was from what happened. Error vs naive: below 1.00 means better than assuming the next 10 days look like the last 10.
 
@@ -92,9 +92,9 @@ Each neural model has a version in use and a retrained version being tested besi
 
 | Model | In use (trained through) | In testing (trained through) | Days compared | So far |
 |---|---|---|---|---|
-| NHITS (neural) | 2021-12-31 | 2026-12-10 | 2 | error +5.4% vs the version in use |
-| NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 2 | error +19.2% vs the version in use |
-| PatchTST (neural) | 2021-12-31 | 2026-12-10 | 2 | error -16.2% vs the version in use |
+| NHITS (neural) | 2021-12-31 | 2026-12-10 | 3 | error +5.1% vs the version in use |
+| NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 3 | error +24.7% vs the version in use |
+| PatchTST (neural) | 2021-12-31 | 2026-12-10 | 3 | error -10.6% vs the version in use |
 
 New designs proposed for the statistical model, and how each is doing, are listed in [DESIGNS.md](DESIGNS.md).
 
