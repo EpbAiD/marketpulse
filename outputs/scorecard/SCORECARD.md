@@ -49,11 +49,11 @@ Started 2026-12-10. Forecast days recorded: 15. Scored so far: 5. Missed: 0.
 |---|---|---|---|---|
 | Naive (same as the last 10 days) | 5 | 19% | 1.00 | 80% |
 | Average (same as the last five years) | 5 | 33% | 1.65 | 70% |
-| Simple linear model | 5 | 16% | 0.85 | 85% |
-| NHITS (neural) | 5 | 24% | 1.26 | 70% |
+| Simple linear model | 5 | 16% | 0.84 | 85% |
+| NHITS (neural) | 5 | 24% | 1.24 | 70% |
 | NBEATSx (neural) | 5 | 25% | 1.28 | 65% |
 | PatchTST (neural) | 5 | 20% | 1.03 | 78% |
-| Blend (simple + neural) | 5 | 18% | 0.97 | 75% |
+| Blend (simple + neural) | 5 | 18% | 0.96 | 75% |
 
 Typical miss: how far the forecast of the daily move size was from what happened. Error vs naive: below 1.00 means better than assuming the next 10 days look like the last 10.
 
@@ -92,9 +92,9 @@ Each neural model has a version in use and a retrained version being tested besi
 
 | Model | In use (trained through) | In testing (trained through) | Days compared | So far |
 |---|---|---|---|---|
-| NHITS (neural) | 2021-12-31 | 2026-12-10 | 5 | error +0.5% vs the version in use |
-| NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 5 | error +12.9% vs the version in use |
-| PatchTST (neural) | 2021-12-31 | 2026-12-10 | 5 | error -7.7% vs the version in use |
+| NHITS (neural) | 2021-12-31 | 2026-12-10 | 5 | error +1.0% vs the version in use |
+| NBEATSx (neural) | 2021-12-31 | 2026-12-10 | 5 | error +12.6% vs the version in use |
+| PatchTST (neural) | 2021-12-31 | 2026-12-10 | 5 | error -8.3% vs the version in use |
 
 New designs proposed for the statistical model, and how each is doing, are listed in [DESIGNS.md](DESIGNS.md).
 
